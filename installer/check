@@ -1,0 +1,27 @@
+#!/bin/bash
+set -eu
+[[ $(cat /sys/class/dmi/id/product_name 2>/dev/null || true) == NatsukiSmoke ]] || exit 0
+exec >/dev/ttyS0 2>&1
+for i in {1..300}; do
+    if pgrep -u live -x plasmashell >/dev/null && pgrep -u live -x kwin_wayland >/dev/null; then
+        echo NATSUKI_PLASMA_READY
+        break
+    fi
+    sleep 2
+done
+# Read XWayland credentials as the live user and search for the branded top-level window.
+for i in {1..100}; do
+    if pgrep -x calamares >/dev/null; then
+        if runuser -u live -- python /opt/natsuki/desktop/windowcheck.py; then
+            sleep 12
+            if runuser -u live -- python /opt/natsuki/desktop/windowcheck.py; then
+                echo NATSUKI_INSTALLER_VISIBLE
+                exit 0
+            fi
+        fi
+    fi
+    sleep 3
+done
+echo NATSUKI_INSTALLER_FAILED
+runuser -u live -- tail -80 /home/live/.local/state/natsuki/{installer,launcher,layout}.log || true
+exit 1

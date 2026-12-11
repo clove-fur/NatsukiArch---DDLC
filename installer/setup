@@ -4,6 +4,9 @@ set -euo pipefail
 exec 9>/run/natsuki-installer.lock
 flock -n 9 || exit 1
 export QT_QPA_PLATFORM=xcb
+export HOME=/root LC_ALL=C.UTF-8 XDG_CONFIG_HOME=/root/.config
+unset WAYLAND_DISPLAY XDG_RUNTIME_DIR
+if [[ ! -s /run/archiso/bootmnt/natsuki/root.sfs ]]; then echo "Missing offline image at /run/archiso/bootmnt/natsuki/root.sfs. Check the live USB."; exit 66; fi
 keep=" ${2//$'\n'/ } "
 remove=()
 for pkg in firefox kate ark gwenview okular; do
@@ -17,4 +20,4 @@ conf=/etc/calamares/modules/shellprocess.conf
     printf '  - "pacman -R --noconfirm -- %s"\n' "${remove[*]}"
   fi
 } >"$conf"
-/usr/bin/calamares
+exec /usr/bin/calamares -D6

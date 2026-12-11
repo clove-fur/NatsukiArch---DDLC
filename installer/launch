@@ -1,14 +1,9 @@
 #!/bin/bash
-set -euo pipefail
-test -r /run/archiso/bootmnt/natsuki/root.sfs
-pack=$(kdialog --title NatsukiArch --menu 'Choose your starting outfit' casual Casual school School)
-profile=$(kdialog --title NatsukiArch --menu 'Offline installation profile' full 'Full desktop' minimal 'Minimal Plasma' custom 'Choose applications')
-case "$profile" in
-  full) choices='firefox kate ark gwenview okular';;
-  minimal) choices='';;
-  custom) choices=$(kdialog --separate-output --checklist 'Keep these applications' firefox Firefox on kate Kate on ark Ark on gwenview Gwenview on okular Okular on);;
-  *) exit 1;;
-esac
-xhost +si:localuser:root
-trap 'xhost -si:localuser:root' EXIT
-sudo /usr/local/bin/natsuki-setup "$pack" "$choices"
+set -eu
+state="${XDG_STATE_HOME:-$HOME/.local/state}/natsuki"
+mkdir -p "$state"
+umask 077
+if ! python /opt/natsuki/desktop/install.py "$@" >"$state/launcher.log" 2>&1; then
+    kdialog --error "Installer launcher stopped. See $state/launcher.log"
+    exit 1
+fi

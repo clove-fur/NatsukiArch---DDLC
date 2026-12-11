@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-for f in scripts/{build,profile,calamares,theme} installer/{live,launch,setup,recovery} tests/{boot,config,profile}; do
+for f in scripts/{build,profile,calamares,theme} installer/{live,launch,setup,recovery,check} theme/first-login tests/{boot,config,profile}; do
   bash -n "$f"
 done
 python - <<'PY'

@@ -4,4 +4,4 @@ ConditionPathExists=/dev/ttyS0
 [Service]
 Type=oneshot
 TimeoutStartSec=700
-ExecStart=/bin/bash -c 'for i in {1..300}; do if pgrep -u live -x plasmashell && pgrep -u live -x kwin_wayland; then echo NATSUKI_PLASMA_READY >/dev/ttyS0; exit 0; fi; sleep 2; done; exit 1'
+ExecStart=/bin/bash /opt/natsuki/check

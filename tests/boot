@@ -2,13 +2,15 @@
 set -euo pipefail
 test -f "$1"
 cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
-qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 2 -m 4096 -device virtio-vga -display none -nic none -serial file:serial.log -no-reboot \
+qemu-system-x86_64 -smbios type=1,product=NatsukiSmoke -machine q35,accel=tcg -cpu max -smp 2 -m 4096 -device virtio-vga -display none -qmp unix:monitor.sock,server=on,wait=off -nic none -serial file:serial.log -no-reboot \
  -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
  -drive if=pflash,format=raw,file=vars.fd -cdrom "$1" &
 vm=$!
-trap 'kill "$vm" 2>/dev/null || true' EXIT
+cleanup() { python3 tests/screen.py || true; kill "$vm" 2>/dev/null || true; }
+trap cleanup EXIT
 for i in {1..180}; do
-  if grep -q NATSUKI_PLASMA_READY serial.log; then exit 0; fi
+  if grep -q NATSUKI_INSTALLER_FAILED serial.log; then sleep 3; tail -100 serial.log; exit 1; fi
+  if grep -q NATSUKI_PLASMA_READY serial.log && grep -q NATSUKI_INSTALLER_VISIBLE serial.log; then exit 0; fi
   kill -0 "$vm"
   sleep 5
 done

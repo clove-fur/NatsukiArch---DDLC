@@ -8,3 +8,40 @@ cp desktop/plymouth/* "$root/usr/share/plymouth/themes/natsuki/"
 cp 'assets/image(6).png' "$root/usr/share/plymouth/themes/natsuki/logo.png"
 mkdir -p "$root/etc/plymouth"
 printf '[Daemon]\nTheme=natsuki\n' > "$root/etc/plymouth/plymouthd.conf"
+cfg=$root/etc/skel/.config
+install -Dm644 /tmp/natsuki-petal.png "$root/usr/share/wallpapers/PetalHour.png"
+install -Dm644 theme/layout.js "$root/opt/natsuki/layout.js"
+install -Dm644 theme/first-login "$root/opt/natsuki/first-login"
+cat > "$root/etc/xdg/autostart/natsuki-layout.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Natsuki desktop defaults
+Exec=/bin/bash /opt/natsuki/first-login
+OnlyShowIn=KDE;
+DESKTOP
+python theme/icons.py "$root"
+mkdir -p "$root/usr/share/color-schemes"
+sed -e 's/61,174,233/184,51,103/g;s/41,128,185/161,41,95/g;s/239,240,241/255,241,247/g;s/222,224,226/250,221,233/g;s/35,38,41/62,34,53/g;s/252,252,252/255,251,253/g;s/163,212,250/255,207,225/g;s/112,125,138/119,89,109/g;s/^Name=.*/Name=Petal Hour/;s/^Name\[.*//;s/^ColorScheme=.*/ColorScheme=PetalHour/' "$2/usr/share/color-schemes/BreezeLight.colors" > "$root/usr/share/color-schemes/PetalHour.colors"
+python - "$root/usr/share/color-schemes/PetalHour.colors" "$cfg/kdeglobals" <<'PY'
+import sys,configparser
+c=configparser.ConfigParser(interpolation=None,strict=False)
+c.optionxform=str
+c.read(sys.argv[1])
+c['General']={'ColorScheme':'PetalHour','AccentColor':'184,51,103','font':'Inter,10,-1,5,50,0,0,0,0,0'}
+c['Icons']={'Theme':'Petal'}
+c['KDE']={'widgetStyle':'Breeze','SingleClick':'false','AnimationDurationFactor':'0.8'}
+with open(sys.argv[2],'w') as f:c.write(f,space_around_delimiters=False)
+PY
+printf '[Mouse]\ncursorTheme=breeze_cursors\ncursorSize=26\n' >"$cfg/kcminputrc"
+printf '[Plugins]\nblurEnabled=true\ntranslucencyEnabled=true\n[org.kde.kdecoration2]\nBorderSize=None\nBorderSizeAuto=false\n' > "$cfg/kwinrc"
+printf '[Greeter][Wallpaper][org.kde.image][General]\nImage=file:///usr/share/wallpapers/PetalHour.png\n' > "$cfg/kscreenlockerrc"
+mkdir -p "$root/etc/sddm.conf.d" "$root/usr/share/sddm/themes/breeze"
+printf '[Theme]\nCurrent=breeze\nCursorTheme=breeze_cursors\n' >"$root/etc/sddm.conf.d/20-petal.conf"
+cat > "$root/usr/share/sddm/themes/breeze/theme.conf.user" <<'LOGIN'
+[General]
+showlogo=shown
+logo=/usr/share/icons/hicolor/512x512/apps/natsuki.png
+background=/usr/share/wallpapers/PetalHour.png
+showClock=true
+fontSize=11
+LOGIN

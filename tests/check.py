@@ -32,7 +32,7 @@ import os
 with tempfile.TemporaryDirectory() as d:
     os.environ['XDG_DATA_HOME'] = d
     import app as desktop
-    for mode in ['control','welcome','marketplace','store','diagnostics','settings']:
+    for mode in ['ai','control','welcome','marketplace','store','diagnostics','settings']:
         window = desktop.Window(mode)
         window.show()
         app.processEvents()
@@ -64,3 +64,24 @@ assert not m.changed('network','offline')
 assert m.changed('network','online')
 assert not m.changed('network','online')
 print('Monitoring defaults and network transitions passed')
+from chat import extract, offline
+assert extract({'output':[{'type':'message','content':[{'type':'output_text','text':'Hi'}]}]})=='Hi'
+assert 'Store' in offline('Update?')
+w=desktop.Window('ai')
+w.chat.prompt.setText('poetry')
+w.chat.submit()
+assert 'Pink paper' in w.chat.history.toPlainText()
+w.chat.provider.setCurrentIndex(1)
+w.chat.key.setText('test-only')
+w.chat.provider.setCurrentIndex(0)
+assert not w.chat.key.text()
+w.close()
+print('Offline chat, key clearing and sample response parsing passed')
+from install import Installer
+w=Installer()
+assert not w.preview.pixmap().isNull()
+w.pack.setCurrentIndex(1)
+w.profile.setCurrentIndex(2)
+assert not w.preview.pixmap().isNull() and not w.apps['kate'].isHidden()
+w.close()
+print('Installer picker and profile controls passed')

@@ -30,10 +30,12 @@ for root in "$l" "$t"; do
   install -Dm644 installer/recovery.desktop "$root/usr/share/xsessions/natsuki-recovery.desktop"
   cp desktop/config.jsonc "$root/etc/skel/.config/fastfetch/"
   cp desktop/kdeglobals "$root/etc/skel/.config/"
-  bash scripts/theme "$root"
-  for mode in settings control store diagnostics marketplace welcome companion; do
+  bash scripts/theme "$root" "$t"
+  for mode in ai settings control store diagnostics marketplace welcome companion; do
     f="$root/usr/share/applications/natsuki-$mode.desktop"
     printf '[Desktop Entry]\nType=Application\nName=Natsuki %s\nIcon=natsuki\nExec=/usr/bin/python /opt/natsuki/desktop/app.py %s\nCategories=System;\n' "${mode^}" "$mode" > "$f"
+    if [[ $mode == ai ]]; then sed -i 's/Name=Natsuki Ai/Name=Natsuki AI Chat/' "$f"; fi
+    if [[ $mode != companion ]]; then sed -i "s|^Icon=natsuki$|Icon=natsuki-$mode|" "$f"; fi
     if [[ $mode == companion ]]; then cp "$f" "$root/etc/xdg/autostart/"; fi
   done
   sed -i "s/app.py companion/app.py autostart/" "$root/etc/xdg/autostart/natsuki-companion.desktop"
@@ -61,6 +63,7 @@ mksquashfs "$t" "$tmp/work/iso/natsuki/root.sfs" -noappend -comp zstd -b 1M -Xco
 install -Dm644 "$p/pacman.conf" "$l/etc/pacman.conf"
 cp -a installer/etc/. "$l/etc/"
 install -Dm755 installer/live "$l/usr/local/bin/natsuki-live"
+install -Dm644 installer/check "$l/opt/natsuki/check"
 install -Dm755 installer/launch "$l/usr/local/bin/natsuki-install"
 install -Dm755 installer/setup "$l/usr/local/bin/natsuki-setup"
 install -Dm644 installer/etc/calamares/modules/shellprocess.conf "$l/usr/local/share/natsuki-shellprocess.conf"

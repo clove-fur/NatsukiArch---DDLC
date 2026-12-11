@@ -17,7 +17,7 @@ docker run --rm --privileged -v "$PWD:/src:ro" -v "$PWD/out:/out" -w /src archli
 bash tests/boot out/*.iso
 ```
 
-The build container requires mount privileges. Use a trusted checkout on an isolated runner. The boot test expects Ubuntu 24.04 OVMF and qemu-system-x86. It starts without an installation disk or networking and looks for live Plasma and KWin processes via a serial marker. It cannot certify graphics, the installer or installed boot. Arch packages and the container roll forward, so this is not bit-for-bit reproducible. Calamares 3.4.2 is pinned by SHA-256. No AUR scripts are executed.
+The build container requires mount privileges. Use a trusted checkout on an isolated runner. The boot test expects Ubuntu 24.04 OVMF and qemu-system-x86. It starts without an installation disk or networking and looks for Plasma, KWin and a visible branded Calamares window via serial markers. It cannot certify graphics, the installer or installed boot. Arch packages and the container roll forward, so this is not bit-for-bit reproducible. Calamares 3.4.2 is pinned by SHA-256. No AUR scripts are executed.
 
 ## Layout
 
@@ -53,4 +53,16 @@ Right-click the character for interactions and settings. Click to wake. The tray
 
 ## Known gaps
 
-The Marketplace currently browses bundled packs only. Remote pack distribution, full theme management, online AI, advanced personality controls, custom SDDM artwork, automatic driver selection beyond kernel/firmware/Mesa, automated recovery repairs and independent installation tests remain open. The lower-window option is a window hint. Wayland placement, transparency, tray behaviour, full-screen handling, Sixel rendering and boot animation require real-session tests. The desktop uses English text and an editable Amsterdam timezone default. No automatic update polling is implemented.
+The Marketplace currently browses bundled packs only. Remote pack distribution, full theme management, advanced personality controls, automatic driver selection beyond kernel/firmware/Mesa, automated recovery repairs and independent installation tests remain open. The lower-window option is a window hint. Wayland placement, transparency, tray behaviour, full-screen handling, Sixel rendering and boot animation require real-session tests. The desktop uses English text and an editable Amsterdam timezone default. No automatic update polling is implemented.
+
+## Petal Hour desktop
+
+The build renders theme/PetalHour.svg with deterministic details from theme/scene.py. The shared wallpaper, SDDM, lock screen, Papirus-based Petal icons, Inter typography and KDE color scheme apply to new accounts. The panel and wallpaper are set once per user. Reapply them with the following command only if you want to reset the panel launchers and background.
+
+```bash
+qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat /opt/natsuki/layout.js)"
+```
+
+Open Natsuki AI Chat from the launcher, Settings, Control Center or companion menu. Offline responses are scripted. Selecting OpenAI requires a separate API key and a model available to that key. API usage may be billed. Only the current message and fixed character instructions go to the Responses API with store disabled. The key stays in the chat window until cleared or closed. The app does not send files, diary entries or monitoring information.
+
+On the live USB, open Install NatsukiArch from the desktop or Control Center. The launcher shows options before it checks the offline installation image as root. If startup fails, review ~/.local/state/natsuki/launcher.log and installer.log. Redact personal information before sharing logs. The test workflow attempts an installer launch only in the specially marked diskless QEMU machine. Its framebuffer and serial log are CI artifacts. No user desktop is captured by the companion.

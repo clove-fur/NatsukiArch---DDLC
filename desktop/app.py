@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QVBox
 from engine import Journal, LEVELS, FACES
 import psutil
 from monitor import Monitor
+from chat import Chat
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'assets'
@@ -72,6 +73,7 @@ class Companion(QLabel):
             self.menu.addAction(title, lambda e=event: self.react(e))
         self.menu.addSeparator()
         self.menu.addAction('Show / hide', lambda: prefs.setValue('visible', not get('visible',True)))
+        self.menu.addAction('AI Chat', lambda: launch('ai'))
         self.menu.addAction('Settings', lambda: launch('settings'))
         self.menu.addAction('Control Center', lambda: launch('control'))
         self.menu.addAction('Exit companion', QApplication.quit)
@@ -178,9 +180,16 @@ class Window(QWidget):
     def __init__(self,mode):
         super().__init__()
         self.setWindowTitle('Natsuki ' + mode.title())
-        self.resize(760,560)
+        self.resize(820,610)
         self.setStyleSheet("""
-        QWidget {background:#fff6fa;color:#482437;font-size:14px}
+        QWidget {background:#fff6fa;color:#482437;font: 14px "Inter"}
+        QTabWidget::pane {border:1px solid #edcfda;border-radius:12px;padding:10px}
+        QTabBar::tab {margin-right:3px}
+        QSlider::groove:horizontal {background:#efd1dd;height:6px;border-radius:3px}
+        QSlider::sub-page:horizontal {background:#c6457f;border-radius:3px}
+        QSlider::handle:horizontal {background:#aa295f;width:16px;margin:-5px 0;border-radius:8px}
+        QCheckBox {spacing:10px;padding:4px}
+        QPushButton:pressed {background:#82224e;color:white}
         QPushButton,QComboBox,QLineEdit,QTabBar::tab {background:white;border:1px solid #eac5d6;padding:8px;border-radius:7px}
         QPushButton:hover,QTabBar::tab:selected {background:#a62a60;color:white}
         QListWidget,QPlainTextEdit {background:white;border:1px solid #eac5d6}
@@ -191,7 +200,8 @@ class Window(QWidget):
         icon = QLabel()
         icon.setPixmap(QPixmap(logo).scaledToHeight(54,Qt.SmoothTransformation))
         header.addWidget(icon)
-        header.addWidget(QLabel('<h2>NatsukiArch / '+mode.title()+'</h2>'),1)
+        display = {'ai':'AI Chat','control':'Control Center'}.get(mode,mode.title())
+        header.addWidget(QLabel('<h2>NatsukiArch / '+display+'</h2>'),1)
         self.tabs = QTabWidget()
         self.main.addWidget(self.tabs)
         getattr(self,mode)()
@@ -257,7 +267,11 @@ class Window(QWidget):
         for label,key in [('Network and Wi-Fi changes','network'),('Current track title via playerctl','music'),('Firefox, Kate, Konsole, Dolphin, Steam and VLC launches','apps'),('Pacman log changes','transactions')]:
             toggle(awareness,label,key)
         awareness.addStretch()
+        self.ai()
         self.diary()
+
+    def ai(self):
+        self.chat = Chat(self,self.page('AI Chat'),prefs)
 
     def diary(self):
         page = self.page('Diary')
@@ -294,7 +308,9 @@ class Window(QWidget):
 
     def control(self):
         page = self.page('Home')
-        for title,mode in [('Natsuki Settings and character packs','settings'),('Store and updates','store'),('Diagnostics','diagnostics'),('Marketplace','marketplace')]:
+        if Path('/usr/local/bin/natsuki-install').exists():
+            button(page,'Install NatsukiArch',lambda:QProcess.startDetached('/usr/local/bin/natsuki-install',[]))
+        for title,mode in [('Natsuki AI Chat','ai'),('Natsuki Settings and character packs','settings'),('Store and updates','store'),('Diagnostics','diagnostics'),('Marketplace','marketplace')]:
             button(page,title,lambda m=mode:launch(m))
         button(page,'KDE System Settings',lambda:QProcess.startDetached('systemsettings',[]))
         info = self.page('System')
@@ -310,6 +326,7 @@ class Window(QWidget):
         page.addWidget(picture)
         page.addWidget(QLabel('Welcome to NatsukiArch! Right-click my sprite to change outfits or take a break.\nOpen Control Center for diagnostics and the Pacman store. Updates are manual.'))
         button(page,'Choose outfit and privacy settings',lambda:launch('settings'))
+        button(page,'Natsuki AI Chat',lambda:launch('ai'))
         button(page,'Explore Control Center',lambda:launch('control'))
         button(page,'Finish or skip',lambda:(prefs.setValue('welcomed',True),self.close()))
 
@@ -418,7 +435,7 @@ def main():
         if mode=='firstboot':
             mode = 'welcome'
         mode,_,pack = mode.partition('-')
-        if mode not in ('settings','welcome','diagnostics','control','marketplace','store'):
+        if mode not in ('ai','settings','welcome','diagnostics','control','marketplace','store'):
             return 2
         window = Window(mode)
         if mode=='settings' and pack in FACES:
