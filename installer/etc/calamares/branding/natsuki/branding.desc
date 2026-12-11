@@ -18,3 +18,10 @@ style:
   SidebarText: "#56263c"
   SidebarBackgroundCurrent: "#a52960"
   SidebarTextCurrent: "#ffffff"
+slideshow:
+  - petal.png
+  - logo.png
+windowPlacement: center
+windowExpanding: normal
+sidebar: widget
+navigation: widget

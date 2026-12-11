@@ -10,6 +10,8 @@ base = Path('installer/etc/calamares')
 for file in [*base.rglob('*.conf'),*base.rglob('*.desc')]:
     assert isinstance(yaml.safe_load(file.read_text()),dict),file
 settings = yaml.safe_load((base/'settings.conf').read_text())
+brand = yaml.safe_load((base/"branding/natsuki/branding.desc").read_text())
+assert brand["slideshow"] and brand["componentName"]==settings["branding"]
 assert settings['sequence'][0]['show'][-1]=='summary'
 steps = settings['sequence'][1]['exec']
 assert steps.index('mount') < steps.index('unpackfs') < steps.index('bootloader') < steps.index('umount')

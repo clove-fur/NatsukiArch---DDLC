@@ -109,7 +109,8 @@ class Companion(QLabel):
         size = get('size',320)
         face = get('face','') or FACES[mode][mood]
         top = get('top',True)
-        state = (mode,face,size,top,get('x',-1),get('y',-1),get('visible',True))
+        installing = (DATA/'installer.lock').exists()
+        state = (mode,face,size,top,get('x',-1),get('y',-1),get('visible',True) and not installing)
         self.setWindowOpacity(get('opacity',100)/100)
         if state == self.previous or self.drag is not None:
             return
@@ -412,6 +413,8 @@ class Window(QWidget):
 
 
 def main():
+    if sys.argv[1:2] in (['companion'],['autostart']) and os.getenv('DISPLAY'):
+        os.environ['QT_QPA_PLATFORM']='xcb'
     app = QApplication(sys.argv)
     app.setWindowIcon(QIcon(logo))
     mode = sys.argv[1] if len(sys.argv)>1 else 'control'

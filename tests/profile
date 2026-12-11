@@ -28,3 +28,13 @@ for root in "$live" "$target"; do
   test -s "$root/usr/share/applications/natsuki-ai.desktop"
   grep -q '^Theme=Petal' "$root/etc/skel/.config/kdeglobals"
 done
+python - "$live/etc/calamares/branding/natsuki" <<'PY'
+import sys,yaml
+from pathlib import Path
+base=Path(sys.argv[1])
+conf=yaml.safe_load((base/'branding.desc').read_text())
+assert conf['componentName']==base.name
+assert isinstance(conf['slideshow'],list) and conf['slideshow']
+for name in list(conf['images'].values())+conf['slideshow']:
+    assert (base/name).stat().st_size>0, name
+PY

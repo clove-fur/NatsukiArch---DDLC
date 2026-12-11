@@ -69,6 +69,7 @@ install -Dm755 installer/setup "$l/usr/local/bin/natsuki-setup"
 install -Dm644 installer/etc/calamares/modules/shellprocess.conf "$l/usr/local/share/natsuki-shellprocess.conf"
 cp installer/install.desktop "$l/usr/share/applications/"
 install -Dm644 'assets/image(6).png' "$l/etc/calamares/branding/natsuki/logo.png"
+install -Dm644 /tmp/natsuki-petal.png "$l/etc/calamares/branding/natsuki/petal.png"
 cd "$l/etc/systemd/system"
 find . -type l \( -name '*networkd*' -o -name iwd.service -o -name sshd.service \) -delete
 rm -f getty@tty1.service.d/autologin.conf

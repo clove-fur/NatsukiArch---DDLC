@@ -1,5 +1,6 @@
 """Live-only graphical handoff. No disk operations are performed here."""
 import os
+from PySide6.QtCore import QLockFile
 from pathlib import Path
 import subprocess
 import sys
@@ -136,6 +137,14 @@ class Installer(QWidget):
 
 if __name__=='__main__':
     app=QApplication(sys.argv)
+    data=Path(os.environ.get('XDG_DATA_HOME',Path.home()/'.local/share'))/'natsuki'
+    data.mkdir(parents=True,exist_ok=True,mode=0o700)
+    lock=QLockFile(str(data/'installer.lock'))
+    if not lock.tryLock(0):
+        from PySide6.QtWidgets import QMessageBox
+        QMessageBox.information(None,'NatsukiArch','The installer is already open.')
+        sys.exit(0)
+    app.aboutToQuit.connect(lock.unlock)
     w=Installer()
     w.show()
     sys.exit(app.exec())
