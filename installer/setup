@@ -20,4 +20,5 @@ conf=/etc/calamares/modules/shellprocess.conf
     printf '  - "pacman -R --noconfirm -- %s"\n' "${remove[*]}"
   fi
 } >"$conf"
-exec /usr/bin/calamares -D6
+cd /root
+exec /usr/bin/dbus-run-session -- /usr/bin/calamares -D 6

@@ -65,6 +65,7 @@ class Installer(QWidget):
         self.profile.currentIndexChanged.connect(self.render)
         self.render()
         if SMOKE:
+            print("VM picker initialized",flush=True)
             QTimer.singleShot(2000,self.open_installer)
 
     def render(self):
@@ -98,8 +99,10 @@ class Installer(QWidget):
         with self.log.open('a') as f:
             f.write(line)
         self.details.appendPlainText(line)
+        if SMOKE: print(line,flush=True)
 
     def fail(self,message):
+        if SMOKE: print(message,flush=True)
         self.hint.setText(message+'  Log: '+str(self.log))
         self.details.show()
         self.details.appendPlainText(message)

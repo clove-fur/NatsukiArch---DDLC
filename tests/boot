@@ -2,17 +2,21 @@
 set -euo pipefail
 test -f "$1"
 cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
-qemu-system-x86_64 -smbios type=1,product=NatsukiSmoke -machine q35,accel=tcg -cpu max -smp 2 -m 4096 -device virtio-vga -display none -qmp unix:monitor.sock,server=on,wait=off -nic none -serial file:serial.log -no-reboot \
+cpu=max
+accel=tcg
+if [[ -r /dev/kvm && -w /dev/kvm ]]; then accel=kvm; cpu=host; fi
+qemu-system-x86_64 -smbios type=1,product=NatsukiSmoke -machine q35,accel="$accel" -cpu "$cpu" -smp 2 -m 5120 -vga std -display none -qmp unix:monitor.sock,server=on,wait=off -nic none -serial file:serial.log -no-reboot \
  -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
  -drive if=pflash,format=raw,file=vars.fd -cdrom "$1" &
 vm=$!
 cleanup() { python3 tests/screen.py || true; kill "$vm" 2>/dev/null || true; }
 trap cleanup EXIT
 for i in {1..180}; do
-  if grep -q NATSUKI_INSTALLER_FAILED serial.log; then sleep 3; tail -100 serial.log; exit 1; fi
-  if grep -q NATSUKI_PLASMA_READY serial.log && grep -q NATSUKI_INSTALLER_VISIBLE serial.log; then exit 0; fi
+  if grep -q NATSUKI_PLASMA_READY serial.log && [[ ! -e desktop.ppm ]] && (( i % 8 == 0 )); then python3 tests/screen.py && mv live.ppm desktop.ppm || true; fi
+  if grep -q NATSUKI_INSTALLER_FAILED serial.log; then sleep 3; tail -n 200 serial.log; exit 1; fi
+  if grep -q NATSUKI_PLASMA_READY serial.log && grep -q NATSUKI_INSTALLER_VISIBLE serial.log; then tail -n 65 serial.log; exit 0; fi
   kill -0 "$vm"
   sleep 5
 done
-tail -100 serial.log
+tail -n 200 serial.log
 exit 1

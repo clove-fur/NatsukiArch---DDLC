@@ -9,5 +9,9 @@ for line in settings.splitlines():
     name,_,value=line.partition('=')
     if name in ('DISPLAY','XAUTHORITY'):
         env[name]=value
+import sys
+if len(sys.argv)>1:
+    subprocess.run(["xdotool","search","--onlyvisible","--name",".","getwindowname","%@"],env=env)
+    sys.exit(0)
 result = subprocess.run(['xdotool','search','--onlyvisible','--name','NatsukiArch Linux Installer'],env=env)
 raise SystemExit(result.returncode)
