@@ -1,0 +1,23 @@
+#!/bin/bash
+set -euo pipefail
+tmp=${1:?}
+live=$tmp/profile/airootfs
+target=$tmp/target
+test -s "$tmp/work/iso/natsuki/root.sfs"
+test -e "$target/boot/vmlinuz-linux"
+test -e "$target/usr/share/wayland-sessions/plasma.desktop"
+test ! -e "$target/etc/sudoers.d/90-live"
+test ! -e "$target/etc/sddm.conf.d/live.conf"
+test ! -e "$target/usr/local/bin/natsuki-setup"
+! grep -q '^live:' "$target/etc/passwd" || exit 1
+for root in "$live" "$target"; do
+  test -s "$root/opt/natsuki/desktop/app.py"
+  test -L "$root/etc/systemd/system/display-manager.service"
+  test -L "$root/etc/systemd/system/multi-user.target.wants/nftables.service"
+  grep -q 'policy drop' "$root/etc/nftables.conf"
+done
+test -x "$live/usr/local/bin/natsuki-setup"
+test -x "$live/usr/bin/calamares"
+for module in welcome locale keyboard partition users summary mount unpackfs machineid fstab localecfg shellprocess initcpio grubcfg bootloader umount finished; do
+  test -f "$live/usr/lib/calamares/modules/$module/module.desc" || { echo "Missing module $module"; exit 1; }
+done

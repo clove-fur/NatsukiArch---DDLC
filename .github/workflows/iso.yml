@@ -10,14 +10,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Build in disposable Arch container
         run: |
           mkdir out
           docker run --rm --privileged -v "$PWD:/src:ro" -v "$PWD/out:/out" -w /src archlinux:base bash scripts/build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: NatsukiArch-candidate
           path: out/
@@ -28,7 +28,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ovmf qemu-system-x86
           bash tests/boot out/*.iso
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: boot-log

@@ -4,11 +4,12 @@ cd "$1"
 curl -fL --retry 3 https://codeberg.org/Calamares/calamares/releases/download/v3.4.2/calamares-3.4.2.tar.gz -o cal.tar.gz
 echo '733bbbb00dc9f84874bd5c22960952f317ea2537565431179fa2152b2fbfdccc  cal.tar.gz' | sha256sum -c -
 tar xf cal.tar.gz
-cmake -G Ninja -B build -S calamares-3.4.2 -DCMAKE_BUILD_TYPE=Release \
+python /src/tests/schemas.py "$PWD/calamares-3.4.2"
+cmake -G Ninja -B build -S calamares-3.4.2 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-O1 -DNDEBUG" \
   -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DKDE_INSTALL_LIBDIR=lib \
   -DKDE_INSTALL_SYSCONFDIR=/etc -DWITH_QT6=ON -DINSTALL_CONFIG=ON -DWITH_PYTHON=ON \
   -DBUILD_TESTING=OFF -DSKIP_MODULES='dracut dracutlukscfg dummycpp dummyprocess dummypython initramfs initramfscfg packagechooser packagechooserq services-openrc'
-cmake --build build --parallel 2
+cmake --build build --parallel 3
 DESTDIR="$1/stage" cmake --install build
 test -x stage/usr/bin/calamares
 for mod in unpackfs bootloader; do

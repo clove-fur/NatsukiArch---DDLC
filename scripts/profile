@@ -13,7 +13,10 @@ sed -i 's/Arch Linux install medium/NatsukiArch - Ready to read?/g' "$p"/efiboot
 sed -i 's/Arch Linux install medium/NatsukiArch Live/g' "$p"/syslinux/*.cfg
 mapfile -t pkgs < packages
 mkdir -p "$t" "$tmp/work/iso/natsuki"
+mkdir -p "$t/etc/mkinitcpio.conf.d"
+echo 'HOOKS=(base systemd microcode modconf block filesystems keyboard)' > "$t/etc/mkinitcpio.conf.d/99-image-build.conf"
 pacstrap -c -G -M "$t" "${pkgs[@]}"
+rm "$t/etc/mkinitcpio.conf.d/99-image-build.conf"
 cp /etc/pacman.d/mirrorlist "$t/etc/pacman.d/"
 for root in "$l" "$t"; do
   mkdir -p "$root"/{opt/natsuki,usr/share/applications,etc/xdg/autostart,etc/skel/.config/fastfetch,etc/systemd/system/multi-user.target.wants,usr/share/icons/hicolor/512x512/apps}
@@ -49,7 +52,7 @@ sed -i 's/^#en_US.UTF-8/en_US.UTF-8/' "$t/etc/locale.gen"
 arch-chroot "$t" locale-gen
 echo LANG=en_US.UTF-8 > "$t/etc/locale.conf"
 : > "$t/etc/machine-id"
-pacman --sysroot "$t" -Q > /out/installed-packages.txt
+chroot "$t" /usr/bin/pacman -Q > /out/installed-packages.txt
 mksquashfs "$t" "$tmp/work/iso/natsuki/root.sfs" -noappend -comp zstd -b 1M -Xcompression-level 8
 cp -a installer/etc/. "$l/etc/"
 install -Dm755 installer/live "$l/usr/local/bin/natsuki-live"
@@ -64,3 +67,10 @@ rm -f getty@tty1.service.d/autologin.conf
 ln -s /etc/systemd/system/natsuki-live.service multi-user.target.wants/
 sed -i 's/^root::/root:!:/' "$l/etc/shadow"
 ln -s /etc/systemd/system/natsuki-check.service multi-user.target.wants/
+cat >> "$p/profiledef.sh" <<'PERMISSIONS'
+file_permissions["/usr/bin/calamares"]="0:0:755"
+file_permissions["/usr/local/bin/natsuki-live"]="0:0:755"
+file_permissions["/usr/local/bin/natsuki-install"]="0:0:755"
+file_permissions["/usr/local/bin/natsuki-setup"]="0:0:755"
+file_permissions["/usr/local/bin/natsuki-recovery"]="0:0:755"
+PERMISSIONS
