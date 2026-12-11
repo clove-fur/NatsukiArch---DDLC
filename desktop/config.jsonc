@@ -1,0 +1,5 @@
+{
+ "logo":{"type":"sixel","source":"/opt/natsuki/assets/natsuki-fastfetch-transparent.png","width":32,"height":16},
+ "display":{"color":{"keys":"magenta"}},
+ "modules":["title","separator",{"type":"custom","format":"NatsukiArch Linux"},"kernel","uptime","packages","shell","display","de","wm","terminal","cpu","gpu","memory","disk","colors"]
+}

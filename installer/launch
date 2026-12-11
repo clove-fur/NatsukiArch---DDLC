@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+test -r /run/archiso/bootmnt/natsuki/root.sfs
+xhost +si:localuser:root
+trap 'xhost -si:localuser:root' EXIT
+sudo /usr/bin/calamares

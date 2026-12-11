@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Install NatsukiArch
+Icon=natsuki
+Exec=/usr/local/bin/natsuki-install
+Terminal=true
+Categories=System;

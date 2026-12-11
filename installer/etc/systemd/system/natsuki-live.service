@@ -1,0 +1,7 @@
+[Unit]
+Before=display-manager.service sddm.service
+After=systemd-sysusers.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/natsuki-live
+RemainAfterExit=yes

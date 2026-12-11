@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+id live >/dev/null 2>&1 || useradd -m -G wheel -s /bin/bash live
+passwd -d live
+install -Dm755 /usr/share/applications/install.desktop -o live -g live /home/live/Desktop/install.desktop
+echo 'live ALL=(root) NOPASSWD: /usr/bin/calamares ""' >/etc/sudoers.d/90-live
+chmod 440 /etc/sudoers.d/90-live

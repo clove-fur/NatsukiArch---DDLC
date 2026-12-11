@@ -1,0 +1,20 @@
+componentName: natsuki
+windowSize: 960px,640px
+strings:
+  productName: NatsukiArch Linux
+  shortProductName: NatsukiArch
+  version: rolling
+  shortVersion: rolling
+  versionedName: NatsukiArch Linux rolling
+  shortVersionedName: NatsukiArch rolling
+  bootloaderEntryName: NatsukiArch
+  productUrl: https://github.com/clove-fur/NatsukiArch---DDLC
+images:
+  productIcon: logo.png
+  productLogo: logo.png
+  productWelcome: logo.png
+style:
+  SidebarBackground: "#ffe2ed"
+  SidebarText: "#56263c"
+  SidebarBackgroundCurrent: "#a52960"
+  SidebarTextCurrent: "#ffffff"
