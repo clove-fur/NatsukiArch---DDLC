@@ -19,6 +19,8 @@ for root in "$l" "$t"; do
   mkdir -p "$root"/{opt/natsuki,usr/share/applications,etc/xdg/autostart,etc/skel/.config/fastfetch,etc/systemd/system/multi-user.target.wants,usr/share/icons/hicolor/512x512/apps}
   cp -r assets desktop "$root/opt/natsuki/"
   cp 'assets/image(6).png' "$root/usr/share/icons/hicolor/512x512/apps/natsuki.png"
+  install -Dm755 installer/recovery "$root/usr/local/bin/natsuki-recovery"
+  install -Dm644 installer/recovery.desktop "$root/usr/share/xsessions/natsuki-recovery.desktop"
   cp desktop/config.jsonc "$root/etc/skel/.config/fastfetch/"
   cp desktop/kdeglobals "$root/etc/skel/.config/"
   bash scripts/theme "$root"
@@ -52,6 +54,8 @@ mksquashfs "$t" "$tmp/work/iso/natsuki/root.sfs" -noappend -comp zstd -b 1M -Xco
 cp -a installer/etc/. "$l/etc/"
 install -Dm755 installer/live "$l/usr/local/bin/natsuki-live"
 install -Dm755 installer/launch "$l/usr/local/bin/natsuki-install"
+install -Dm755 installer/setup "$l/usr/local/bin/natsuki-setup"
+install -Dm644 installer/etc/calamares/modules/shellprocess.conf "$l/usr/local/share/natsuki-shellprocess.conf"
 cp installer/install.desktop "$l/usr/share/applications/"
 install -Dm644 'assets/image(6).png' "$l/etc/calamares/branding/natsuki/logo.png"
 cd "$l/etc/systemd/system"

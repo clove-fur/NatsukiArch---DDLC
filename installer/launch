@@ -1,7 +1,14 @@
 #!/bin/bash
 set -euo pipefail
 test -r /run/archiso/bootmnt/natsuki/root.sfs
+pack=$(kdialog --title NatsukiArch --menu 'Choose your starting outfit' casual Casual school School)
+profile=$(kdialog --title NatsukiArch --menu 'Offline installation profile' full 'Full desktop' minimal 'Minimal Plasma' custom 'Choose applications')
+case "$profile" in
+  full) choices='firefox kate ark gwenview okular';;
+  minimal) choices='';;
+  custom) choices=$(kdialog --separate-output --checklist 'Keep these applications' firefox Firefox on kate Kate on ark Ark on gwenview Gwenview on okular Okular on);;
+  *) exit 1;;
+esac
 xhost +si:localuser:root
 trap 'xhost -si:localuser:root' EXIT
-export QT_QPA_PLATFORM=xcb
-sudo /usr/bin/calamares
+sudo /usr/local/bin/natsuki-setup "$pack" "$choices"

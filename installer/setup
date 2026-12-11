@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+[[ $# == 2 && ( $1 == school || $1 == casual ) ]]
+exec 9>/run/natsuki-installer.lock
+flock -n 9 || exit 1
+export QT_QPA_PLATFORM=xcb
+keep=" ${2//$'\n'/ } "
+remove=()
+for pkg in firefox kate ark gwenview okular; do
+  if [[ $keep != *" $pkg "* ]]; then remove+=("$pkg"); fi
+done
+conf=/etc/calamares/modules/shellprocess.conf
+{
+  cat /usr/local/share/natsuki-shellprocess.conf
+  printf '  - "echo %s > /etc/natsuki-outfit"\n' "$1"
+  if (( ${#remove[@]} )); then
+    printf '  - "pacman -R --noconfirm -- %s"\n' "${remove[*]}"
+  fi
+} >"$conf"
+/usr/bin/calamares

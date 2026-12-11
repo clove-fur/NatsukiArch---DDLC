@@ -7,6 +7,7 @@ pacman -Syu --noconfirm --needed archlinux-keyring
 pacman -S --needed --noconfirm archiso arch-install-scripts base-devel cmake ninja extra-cmake-modules qt6-tools qt6-translations libglvnd python python-yaml kcoreaddons kpmcore libpwquality qt6-declarative qt6-svg yaml-cpp pyside6 qt6-imageformats qt6-svg qt6-wayland python-psutil squashfs-tools
 tmp=$(mktemp -d /var/tmp/natsuki.XXXXXXXX)
 export PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+bash tests/config
 python tests/check.py
 bash scripts/calamares "$tmp"
 bash scripts/profile "$tmp"

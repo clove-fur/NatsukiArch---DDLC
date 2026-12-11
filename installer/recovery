@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+openbox &
+wm=$!
+trap 'kill "$wm" 2>/dev/null || true' EXIT
+while choice=$(kdialog --title 'NatsukiArch Recovery' --menu 'Choose a tool. Disk checks are read-only.' logs Diagnostics shell Terminal network Network partitions 'List filesystems' boot 'Inspect UEFI entries' quit Logout); do
+  case "$choice" in
+    logs) python /opt/natsuki/desktop/app.py diagnostics ;;
+    shell) xterm ;;
+    network) xterm -e nmtui ;;
+    partitions) xterm -hold -e lsblk -f ;;
+    boot) xterm -hold -e efibootmgr -v ;;
+    *) break ;;
+  esac
+done

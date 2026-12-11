@@ -1,0 +1,4 @@
+[Desktop Entry]
+Type=Application
+Name=NatsukiArch Recovery
+Exec=/usr/local/bin/natsuki-recovery

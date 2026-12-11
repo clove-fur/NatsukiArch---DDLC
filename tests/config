@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+for f in scripts/{build,profile,calamares,theme} installer/{live,launch,setup,recovery} tests/{boot,config}; do
+  bash -n "$f"
+done
+python - <<'PY'
+from pathlib import Path
+import yaml
+base = Path('installer/etc/calamares')
+for file in [*base.rglob('*.conf'),*base.rglob('*.desc')]:
+    assert isinstance(yaml.safe_load(file.read_text()),dict),file
+settings = yaml.safe_load((base/'settings.conf').read_text())
+assert settings['sequence'][0]['show'][-1]=='summary'
+steps = settings['sequence'][1]['exec']
+assert steps.index('mount') < steps.index('unpackfs') < steps.index('bootloader') < steps.index('umount')
+assert len(set(Path('packages').read_text().split()))==len(Path('packages').read_text().split())
+PY

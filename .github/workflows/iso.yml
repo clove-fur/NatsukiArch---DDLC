@@ -1,5 +1,8 @@
 name: NatsukiArch ISO
 on: [push, workflow_dispatch]
+concurrency:
+  group: iso-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

@@ -1,2 +1,56 @@
-# NatsukiArch---DDLC
+# NatsukiArch Linux
+
 >_&lt;
+
+Development build for x86_64. This branch is experimental. Use a disposable VM with a blank virtual disk only. No release has passed installation and reboot testing.
+
+[ISO workflow and logs](https://github.com/clove-fur/NatsukiArch---DDLC/actions/workflows/iso.yml)
+
+## Build and verification
+
+The workflow runs on pushes and manual dispatch. The candidate artifact contains the ISO, SHA256SUMS and the installed package inventory. An artifact can exist before boot testing finishes. Check the commit and the separate UEFI step. On a disposable Linux build VM with Docker and ample free space, from a clean checkout run
+
+```bash
+mkdir out
+docker run --rm --privileged -v "$PWD:/src:ro" -v "$PWD/out:/out" -w /src archlinux:base bash scripts/build
+(cd out && sha256sum -c SHA256SUMS)
+bash tests/boot out/*.iso
+```
+
+The build container requires mount privileges. Use a trusted checkout on an isolated runner. The boot test expects Ubuntu 24.04 OVMF and qemu-system-x86. It starts without an installation disk or networking and looks for live Plasma and KWin processes via a serial marker. It cannot certify graphics, the installer or installed boot. Arch packages and the container roll forward, so this is not bit-for-bit reproducible. Calamares 3.4.2 is pinned by SHA-256. No AUR scripts are executed.
+
+## Layout
+
+- scripts/build installs build dependencies and starts tests.
+- scripts/calamares verifies and compiles the installer from its upstream source.
+- scripts/profile extends Archiso releng and creates an independent offline target with pacstrap. The target has its own user database. Live autologin and installer sudo rules are live-only.
+- installer/ contains the launchers, recovery session, service units and Calamares configuration.
+- desktop/app.py runs companion, settings, control, store, marketplace, diagnostics, welcome or firstboot. The companion has its own process lock. Plasma is the current stable repository version.
+- desktop/engine.py manages offline interactions, diary, friendship and mood. desktop/monitor.py contains optional probes. Data remains in the user's XDG data directory under natsuki. Disabling diary recording preserves the current mood and friendship score. Exported JSON contains diary text.
+- assets/index.json lists the original 66 sprites and two PNGs with SHA-256 hashes, alpha flags and dimensions. Retain the supplied artwork's original rights and attribution. Redistribution permission has not been independently verified.
+- tests/config checks shell syntax and YAML structure. tests/check.py verifies checksums, image decoding, offline interactions, database persistence and Qt windows.
+
+## Local desktop checks
+
+Use Python with PySide6, psutil, PyYAML and a Qt WebP plugin. Run from the repository root.
+
+```bash
+bash tests/config
+QT_QPA_PLATFORM=offscreen python tests/check.py
+python desktop/app.py settings
+python desktop/app.py companion
+```
+
+Right-click the character for interactions and settings. Click to wake. The tray menu can restore visibility. Diary records are local. Voice, application awareness, media detection and system checks start disabled. Media announcements can expose a title on screen or through speakers when enabled. The store uses the local Pacman catalogue, checkupdates on demand and a visible Konsole transaction with sudo and Pacman's confirmation. Check the proposed package list carefully.
+
+## VM acceptance checklist
+
+1. Attach the ISO to an isolated UEFI VM with 6 GiB RAM and an empty 48 GiB virtual disk. Disable networking for the first pass. Do not attach host drives.
+2. Check autologin, display scaling, tray visibility, both outfits, sleep/wake, Settings restart, sound, Konsole and Fastfetch. Verify journal edits, deletion and export.
+3. Launch Install NatsukiArch. Select the profile and outfit. Verify the target disk is virtual and empty. Test ordinary ext4 with an EFI system partition first. Encryption and unusual partition layouts have not been validated.
+4. Remove the ISO and reboot twice. Verify the chosen hostname and outfit, sudo prompts, firewall, network, boot menu, first-run dismissal and persistence. Check there is no live account or installer privilege on the target.
+5. Log into the separate Openbox recovery session. Inspect disks, boot records and logs. Test networking and a user-initiated package transaction in a VM snapshot. Repeat for Minimal and Custom.
+
+## Known gaps
+
+The Marketplace currently browses bundled packs only. Remote pack distribution, full theme management, online AI, advanced personality controls, custom SDDM artwork, automatic driver selection beyond kernel/firmware/Mesa, automated recovery repairs and independent installation tests remain open. The lower-window option is a window hint. Wayland placement, transparency, tray behaviour, full-screen handling, Sixel rendering and boot animation require real-session tests. The desktop uses English text and an editable Amsterdam timezone default. No automatic update polling is implemented.

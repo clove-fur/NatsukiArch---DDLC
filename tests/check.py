@@ -57,3 +57,10 @@ for rel,meta in index.items():
     image = QImage(str(path))
     assert (image.width(),image.height())==(meta['width'],meta['height'])
 print('All 68 artwork checksums match')
+from monitor import Monitor
+m = Monitor()
+assert m.poll(lambda key,default:False)==[]
+assert not m.changed('network','offline')
+assert m.changed('network','online')
+assert not m.changed('network','online')
+print('Monitoring defaults and network transitions passed')

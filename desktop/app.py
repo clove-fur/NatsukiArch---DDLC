@@ -12,12 +12,16 @@ from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QVBox
     QMessageBox, QFileDialog, QInputDialog, QPlainTextEdit, QSystemTrayIcon, QTabWidget)
 from engine import Journal, LEVELS, FACES
 import psutil
+from monitor import Monitor
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'assets'
 DATA = Path(os.environ.get('XDG_DATA_HOME', Path.home()/'.local/share')) / 'natsuki'
 DATA.mkdir(parents=True, exist_ok=True, mode=0o700)
 prefs = QSettings(str(DATA/'settings.ini'), QSettings.IniFormat)
+default_pack = Path("/etc/natsuki-outfit")
+if not prefs.contains("pack") and default_pack.is_file() and default_pack.read_text().strip() in FACES:
+    prefs.setValue("pack", default_pack.read_text().strip())
 journal = Journal(DATA/'journal.db')
 logo = str(ASSETS/'image(6).png')
 
@@ -82,7 +86,18 @@ class Companion(QLabel):
         self.idle.timeout.connect(self.tick)
         self.idle.start(60000)
         self.elapsed = 0
-        self.last = ''
+        self.monitor = Monitor()
+        self.probes = QTimer(self)
+        self.probes.timeout.connect(self.poll)
+        self.probes.start(15000)
+        self.bubble.setTextFormat(Qt.PlainText)
+
+    def poll(self):
+        if get('quiet',False) or journal.state()[1]=='sleepy' or not self.isVisible():
+            return
+        lines = self.monitor.poll(get)
+        if lines:
+            self.react('idle',lines[0])
         self.setToolTip('Right click for Natsuki Settings')
 
     def refresh(self):
@@ -112,7 +127,7 @@ class Companion(QLabel):
         if event == 'poem' and journal.state()[0] < 6:
             self.setToolTip('Poems unlock at Friend')
             return
-        line = journal.react(event,get('pack','casual'),get('memory',True),extra)
+        line = journal.react(event,get('pack','casual'),get('memory',True) and not extra,extra)
         self.refresh()
         if get('quiet',False):
             return
@@ -132,17 +147,8 @@ class Companion(QLabel):
         if self.elapsed < get('minutes',12):
             return
         self.elapsed = 0
-        msg = ''
-        if get('monitor',False):
-            bat = psutil.sensors_battery()
-            if bat and not bat.power_plugged and bat.percent < 16:
-                msg = 'Battery low. Save your work and plug in.'
-            elif psutil.disk_usage('/').percent > 90:
-                msg = 'Less than 10% disk space left. Check your storage.'
-            elif psutil.virtual_memory().percent > 90:
-                msg = 'RAM is nearly full. That is a lot of tabs!'
-        if msg or get('idle',True):
-            self.react('idle',msg)
+        if get('idle',True):
+            self.react('idle')
 
     def contextMenuEvent(self,event):
         self.menu.popup(event.globalPos())
@@ -246,6 +252,11 @@ class Window(QWidget):
             toggle(behaviour,title,key,default)
         behaviour.addWidget(QLabel('Friendship: '+LEVELS[journal.state()[0]//3]+'   /   Poems unlock at Friend'))
         button(behaviour,'Launch companion',lambda:launch('companion'))
+        awareness = self.page('Awareness')
+        awareness.addWidget(QLabel('Optional local checks every 15 seconds. Event messages stay out of the diary.'))
+        for label,key in [('Network and Wi-Fi changes','network'),('Current track title via playerctl','music'),('Firefox, Kate, Konsole, Dolphin, Steam and VLC launches','apps'),('Pacman log changes','transactions')]:
+            toggle(awareness,label,key)
+        awareness.addStretch()
         self.diary()
 
     def diary(self):
@@ -396,7 +407,11 @@ def main():
         app.setQuitOnLastWindowClosed(False)
         window = Companion()
         if journal.state()[1]!='sleepy':
+            previous = journal.state()[1]
             window.react('hello')
+            with journal.db:
+                journal.db.execute('UPDATE state SET mood=? WHERE id=1',(previous,))
+            window.refresh()
     else:
         if mode=='firstboot' and get('welcomed',False):
             return 0
