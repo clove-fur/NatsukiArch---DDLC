@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+trap 'echo "Build failed on line $LINENO" >&2' ERR
+[[ $(id -u) == 0 && -f /.dockerenv && $PWD == /src && -d /out ]]
+[[ -z $(ls -A /out) ]]
+pacman -Syu --noconfirm --needed archlinux-keyring
+pacman -S --needed --noconfirm archiso arch-install-scripts base-devel cmake ninja extra-cmake-modules qt6-tools qt6-translations libglvnd python python-yaml kcoreaddons kpmcore libpwquality qt6-declarative qt6-svg yaml-cpp pyside6 qt6-imageformats python-psutil squashfs-tools
+tmp=$(mktemp -d /var/tmp/natsuki.XXXXXXXX)
+export PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
+python tests/check.py
+bash scripts/calamares "$tmp"
+bash scripts/profile "$tmp"
+mkarchiso -v -w "$tmp/work" -o /out "$tmp/profile"
+cd /out
+sha256sum *.iso > SHA256SUMS
