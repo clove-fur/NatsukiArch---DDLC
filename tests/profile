@@ -4,6 +4,7 @@ tmp=${1:?}
 live=$tmp/profile/airootfs
 target=$tmp/target
 test -s "$tmp/work/iso/natsuki/root.sfs"
+test -s "$target/etc/pacman.conf"
 test -e "$target/boot/vmlinuz-linux"
 test -e "$target/usr/share/wayland-sessions/plasma.desktop"
 test ! -e "$target/etc/sudoers.d/90-live"

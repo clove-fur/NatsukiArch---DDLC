@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
+trap 'echo "Profile failed on line $LINENO" >&2' ERR
 tmp=${1:?}
 p=$tmp/profile
 l=$p/airootfs
@@ -15,9 +16,12 @@ mapfile -t pkgs < packages
 mkdir -p "$t" "$tmp/work/iso/natsuki"
 mkdir -p "$t/etc/mkinitcpio.conf.d"
 echo 'HOOKS=(base systemd microcode modconf block filesystems keyboard)' > "$t/etc/mkinitcpio.conf.d/99-image-build.conf"
-pacstrap -c -G -M "$t" "${pkgs[@]}"
+pacstrap -C "$p/pacman.conf" -c -G -M "$t" "${pkgs[@]}"
 rm "$t/etc/mkinitcpio.conf.d/99-image-build.conf"
 cp /etc/pacman.d/mirrorlist "$t/etc/pacman.d/"
+install -Dm644 "$p/pacman.conf" "$t/etc/pacman.conf"
+test -s "$t/etc/pacman.conf"
+chroot "$t" /usr/bin/pacman-conf --repo-list
 for root in "$l" "$t"; do
   mkdir -p "$root"/{opt/natsuki,usr/share/applications,etc/xdg/autostart,etc/skel/.config/fastfetch,etc/systemd/system/multi-user.target.wants,usr/share/icons/hicolor/512x512/apps}
   cp -r assets desktop "$root/opt/natsuki/"
@@ -54,6 +58,7 @@ echo LANG=en_US.UTF-8 > "$t/etc/locale.conf"
 : > "$t/etc/machine-id"
 chroot "$t" /usr/bin/pacman -Q > /out/installed-packages.txt
 mksquashfs "$t" "$tmp/work/iso/natsuki/root.sfs" -noappend -comp zstd -b 1M -Xcompression-level 8
+install -Dm644 "$p/pacman.conf" "$l/etc/pacman.conf"
 cp -a installer/etc/. "$l/etc/"
 install -Dm755 installer/live "$l/usr/local/bin/natsuki-live"
 install -Dm755 installer/launch "$l/usr/local/bin/natsuki-install"
