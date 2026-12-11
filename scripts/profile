@@ -21,11 +21,13 @@ for root in "$l" "$t"; do
   cp 'assets/image(6).png' "$root/usr/share/icons/hicolor/512x512/apps/natsuki.png"
   cp desktop/config.jsonc "$root/etc/skel/.config/fastfetch/"
   cp desktop/kdeglobals "$root/etc/skel/.config/"
+  bash scripts/theme "$root"
   for mode in settings control store diagnostics marketplace welcome companion; do
     f="$root/usr/share/applications/natsuki-$mode.desktop"
     printf '[Desktop Entry]\nType=Application\nName=Natsuki %s\nIcon=natsuki\nExec=/usr/bin/python /opt/natsuki/desktop/app.py %s\nCategories=System;\n' "${mode^}" "$mode" > "$f"
     if [[ $mode == companion ]]; then cp "$f" "$root/etc/xdg/autostart/"; fi
   done
+  sed -i "s/app.py companion/app.py autostart/" "$root/etc/xdg/autostart/natsuki-companion.desktop"
   cp desktop/nftables.conf "$root/etc/"
   for unit in NetworkManager nftables; do
     ln -sf /usr/lib/systemd/system/$unit.service "$root/etc/systemd/system/multi-user.target.wants/"
@@ -34,6 +36,9 @@ for root in "$l" "$t"; do
   ln -sf /usr/lib/systemd/system/graphical.target "$root/etc/systemd/system/default.target"
 done
 cp "$t/usr/share/applications/natsuki-welcome.desktop" "$t/etc/xdg/autostart/"
+sed -i "s/app.py welcome/app.py firstboot/" "$t/etc/xdg/autostart/natsuki-welcome.desktop"
+sed -i -E "/^HOOKS=/s/(udev|systemd) /\1 plymouth /" "$t/etc/mkinitcpio.conf"
+sed -i "s/GRUB_CMDLINE_LINUX_DEFAULT=\"/GRUB_CMDLINE_LINUX_DEFAULT=\"splash /" "$t/etc/default/grub"
 echo natsukiarch > "$t/etc/hostname"
 install -d "$t/etc/sudoers.d"
 echo '%wheel ALL=(ALL:ALL) ALL' > "$t/etc/sudoers.d/10-wheel"

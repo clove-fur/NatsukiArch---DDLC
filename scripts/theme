@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+root=${1:?}
+mkdir -p "$root/etc/skel/.local/share/konsole" "$root/usr/share/plymouth/themes/natsuki"
+cp desktop/Natsuki.* "$root/etc/skel/.local/share/konsole/"
+printf '[Desktop Entry]\nDefaultProfile=Natsuki.profile\n' > "$root/etc/skel/.config/konsolerc"
+cp desktop/plymouth/* "$root/usr/share/plymouth/themes/natsuki/"
+cp 'assets/image(6).png' "$root/usr/share/plymouth/themes/natsuki/logo.png"
+mkdir -p "$root/etc/plymouth"
+printf '[Daemon]\nTheme=natsuki\n' > "$root/etc/plymouth/plymouthd.conf"

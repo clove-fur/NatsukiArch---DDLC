@@ -1,0 +1,7 @@
+[Plymouth Theme]
+Name=NatsukiArch
+Description=Pink paper
+ModuleName=script
+[script]
+ImageDir=/usr/share/plymouth/themes/natsuki
+ScriptFile=/usr/share/plymouth/themes/natsuki/natsuki.script

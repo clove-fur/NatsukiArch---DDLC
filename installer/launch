@@ -3,4 +3,5 @@ set -euo pipefail
 test -r /run/archiso/bootmnt/natsuki/root.sfs
 xhost +si:localuser:root
 trap 'xhost -si:localuser:root' EXIT
+export QT_QPA_PLATFORM=xcb
 sudo /usr/bin/calamares

@@ -1,0 +1,23 @@
+[General]
+Description=Natsuki Rose
+Opacity=0.96
+[Background]
+Color=255,239,245
+[Foreground]
+Color=54,27,42
+[Color0]
+Color=46,22,36
+[Color1]
+Color=162,28,63
+[Color2]
+Color=27,104,75
+[Color3]
+Color=128,78,8
+[Color4]
+Color=51,63,160
+[Color5]
+Color=162,37,107
+[Color6]
+Color=15,100,115
+[Color7]
+Color=83,56,70

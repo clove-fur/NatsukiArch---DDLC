@@ -55,3 +55,8 @@ libnotify
 espeak-ng
 playerctl
 nano
+systemsettings
+qt6-wayland
+plasma-integration
+kdialog
+qt6-5compat

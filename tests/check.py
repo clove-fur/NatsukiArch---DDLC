@@ -28,3 +28,32 @@ for mode, count in [('school',19),('casual',47)]:
         assert (folder / (name+'.webp')).exists(), name
 json.loads((root / 'desktop/config.jsonc').read_text())
 print('Journal and artwork checks passed')
+import os
+with tempfile.TemporaryDirectory() as d:
+    os.environ['XDG_DATA_HOME'] = d
+    import app as desktop
+    for mode in ['control','welcome','marketplace','store','diagnostics','settings']:
+        window = desktop.Window(mode)
+        window.show()
+        app.processEvents()
+        window.close()
+    w = desktop.Companion()
+    w.react('snack')
+    desktop.prefs.setValue('pack','school')
+    w.refresh()
+    assert not w.pixmap().isNull()
+    assert desktop.journal.state()==(1,'happy')
+    w.react('sleep')
+    assert desktop.journal.state()[1]=='sleepy'
+    w.react('wake')
+    w.close()
+    print('All Qt windows and companion smoke tests passed')
+import hashlib
+index = json.loads((root/'assets/index.json').read_text())
+assert len(index)==68
+for rel,meta in index.items():
+    path = root/'assets'/rel
+    assert hashlib.sha256(path.read_bytes()).hexdigest()==meta['sha256'], rel
+    image = QImage(str(path))
+    assert (image.width(),image.height())==(meta['width'],meta['height'])
+print('All 68 artwork checksums match')

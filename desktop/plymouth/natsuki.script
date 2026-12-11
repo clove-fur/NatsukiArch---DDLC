@@ -1,0 +1,12 @@
+Window.SetBackgroundTopColor(1.0,0.89,0.93);
+Window.SetBackgroundBottomColor(1.0,0.98,0.99);
+logo = Sprite(Image("logo.png").Scale(192,192));
+logo.SetX(Window.GetWidth()/2-96);
+label = Sprite(Image.Text("NatsukiArch Linux",0.48,0.12,0.28,1,"Sans Bold 18"));
+label.SetPosition(Window.GetWidth()/2-label.GetImage().GetWidth()/2,Window.GetHeight()/2+122,1);
+time = 0;
+fun refresh() {
+  global.time++;
+  global.logo.SetY(Window.GetHeight()/2-96+Math.Sin(global.time/30)*4);
+}
+Plymouth.SetRefreshFunction(refresh);
