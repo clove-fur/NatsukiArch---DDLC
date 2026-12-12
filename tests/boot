@@ -10,6 +10,7 @@ accel=tcg
 if [[ -r /dev/kvm && -w /dev/kvm ]]; then accel=kvm; cpu=host; fi
 mkdir -p captures
 launch() {
+  if [[ $accel == kvm ]]; then sudo setfacl -m "u:$USER:rw" /dev/kvm; fi
   qemu-system-x86_64 -machine q35,accel="$accel" -cpu "$cpu" -smp 2 -m 5120 -vga std -display none -qmp unix:monitor.sock,server=on,wait=off -nic none -no-reboot \
     -device qemu-xhci -device usb-tablet \
     -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
