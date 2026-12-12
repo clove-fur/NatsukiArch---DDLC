@@ -14,7 +14,7 @@ launch() {
     -device qemu-xhci -device usb-tablet \
     -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
     -drive if=pflash,format=raw,file=vars.fd \
-    -drive if=virtio,format=qcow2,file=test.qcow2,serial=PetalVM "$@" &
+    -drive if=virtio,format=qcow2,file=test.qcow2 "$@" &
   vm=$!
 }
 cleanup() {
@@ -25,6 +25,7 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
+touch serial.log
 launch -smbios type=1,product=NatsukiSmoke -serial file:serial.log -boot order=d -cdrom "$1"
 for i in {1..180}; do
   if grep -q NATSUKI_INSTALLER_FAILED serial.log; then tail -n 100 serial.log; exit 1; fi
