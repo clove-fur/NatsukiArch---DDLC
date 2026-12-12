@@ -96,8 +96,8 @@ def reboot():
         t=words(ocr(im))
         print('Installed boot',t[:200],flush=True)
         if 'grub' in t or 'advanced options' in t: im.save('captures/grub.png')
-        if 'afterglow' in t: im.save('captures/splash.png')
-        if 'password' in t or 'petaltest' in t:
+        if i==1: im.save('captures/splash.png')
+        if 'password' in t or 'petaltest' in t or ('desktop session' in t and 'plasma' in t):
             im.save('captures/13-login.png')
             write(Path('vm-pass').read_text())
             key('ret',20)

@@ -18,14 +18,14 @@ jobs:
       - id: reuse
         name: Check whether this push changes only VM tests or documentation
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == push ]] && git diff --quiet df6b4c3a853b42e7faef0c7df02e8fe07b826fcc HEAD -- . ':!tests/vm.py' ':!tests/boot' ':!README.md' ':!.github/workflows/iso.yml'; then
+          if [[ "$GITHUB_EVENT_NAME" == push ]] && git diff --quiet c73b65cd1aabfc29c4e48722390caa1e371eb942 HEAD -- . ':!tests/vm.py' ':!tests/boot' ':!README.md' ':!.github/workflows/iso.yml'; then
             echo "reuse=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/download-artifact@v5
         if: steps.reuse.outputs.reuse == 'true'
         with:
           github-token: ${{ github.token }}
-          run-id: 48949906296
+          run-id: 48953140126
           name: NatsukiArch-candidate
           path: out
       - name: Verify recovered candidate
