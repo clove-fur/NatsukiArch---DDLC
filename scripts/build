@@ -12,6 +12,11 @@ python tests/check.py
 bash scripts/calamares "$tmp"
 python theme/scene.py > "$tmp/petal.svg"
 rsvg-convert "$tmp/petal.svg" -o /tmp/natsuki-petal.png
+python theme/afterglow.py > "$tmp/afterglow.svg"
+rsvg-convert "$tmp/afterglow.svg" -o /tmp/natsuki-afterglow.png
+rsvg-convert theme/boot.svg -o /tmp/natsuki-night.png
+rsvg-convert theme/dot.svg -o /tmp/natsuki-dot.png
+rsvg-convert theme/grub.svg -o /tmp/natsuki-grub.png
 bash scripts/profile "$tmp"
 bash tests/profile "$tmp"
 mkarchiso -v -w "$tmp/work" -o /out "$tmp/profile"

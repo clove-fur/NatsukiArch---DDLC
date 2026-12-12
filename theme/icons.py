@@ -46,3 +46,6 @@ for name in ['folder','folder-open','folder-home','user-home','folder-documents'
     <rect x="7" y="19" width="50" height="22" rx="4" fill="#fff0ef"/>
     <rect x="3" y="22" width="58" height="32" rx="6" fill="#ed7ca2"/>
     <path d="{symbol}" transform="{transform}" stroke="#fff6f6" stroke-width="3" fill="none" stroke-linejoin="round"/></svg>""")
+# KDE requests canonical folder names before falling back to the base theme.
+for alias,name in [('folder-downloads','folder-download'),('folder-documents-symbolic','folder-documents'),('folder-images','folder-pictures'),('folder-video','folder-videos')]:
+    (places/f'{alias}.svg').write_text((places/f'{name}.svg').read_text())

@@ -9,8 +9,6 @@ live ALL=(root) NOPASSWD: /usr/local/bin/natsuki-setup' >/etc/sudoers.d/90-live
 chmod 440 /etc/sudoers.d/90-live
 chown live /home/live/Desktop
 visudo -cf /etc/sudoers.d/90-live
-install -Dm755 /usr/share/applications/natsuki-ai.desktop -o live /home/live/Desktop/natsuki-ai.desktop
-install -Dm755 /usr/share/applications/natsuki-control.desktop -o live /home/live/Desktop/natsuki-control.desktop
 if [[ $(cat /sys/class/dmi/id/product_name 2>/dev/null || true) == NatsukiSmoke ]]; then
     install -Dm644 /usr/share/applications/install.desktop /etc/xdg/autostart/natsuki-installer-test.desktop
 fi

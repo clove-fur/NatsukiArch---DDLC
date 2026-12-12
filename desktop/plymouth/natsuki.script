@@ -1,12 +1,38 @@
-Window.SetBackgroundTopColor(1.0,0.89,0.93);
-Window.SetBackgroundBottomColor(1.0,0.98,0.99);
-logo = Sprite(Image("logo.png").Scale(192,192));
-logo.SetX(Window.GetWidth()/2-96);
-label = Sprite(Image.Text("NatsukiArch Linux",0.48,0.12,0.28,1,"Sans Bold 18"));
-label.SetPosition(Window.GetWidth()/2-label.GetImage().GetWidth()/2,Window.GetHeight()/2+122,1);
-time = 0;
+Window.SetBackgroundTopColor(0.106,0.09,0.176);
+Window.SetBackgroundBottomColor(0.106,0.09,0.176);
+width = Window.GetWidth();
+height = Window.GetHeight();
+scale = width / 1920;
+if (height / 1080 < scale) scale = height / 1080;
+back = Sprite(Image("night.png").Scale(1920*scale,1080*scale));
+back.SetPosition(width/2-960*scale,height/2-540*scale,0);
+logo = Sprite(Image("logo.png").Scale(160*scale,160*scale));
+logo.SetPosition(width/2-80*scale,height/2-178*scale,2);
+for (i=0;i<5;i++){
+    dots[i] = Sprite(Image("dot.png").Scale(15*scale,15*scale));
+    dots[i].SetPosition(width/2+(i*38-83)*scale,height/2+266*scale,4);
+}
+phase = 0;
 fun refresh() {
-  global.time++;
-  global.logo.SetY(Window.GetHeight()/2-96+Math.Sin(global.time/30)*4);
+    global.phase = global.phase+0.065;
+    for (i=0;i<5;i++){
+        global.dots[i].SetOpacity(0.60+0.38*Math.Sin(global.phase-i*0.84));
+    }
 }
 Plymouth.SetRefreshFunction(refresh);
+prompt_sprite = Sprite();
+fun display_prompt(prompt, response) {
+    image = Image.Text(prompt+"  "+response,1,0.87,0.94);
+    global.prompt_sprite.SetImage(image);
+    global.prompt_sprite.SetPosition(global.width/2-image.GetWidth()/2,global.height/2+320*global.scale,10);
+    global.prompt_sprite.SetOpacity(1);
+}
+fun password(prompt, bullets) {
+    text = "";
+    for (n=0;n<bullets;n++) text = text+"*";
+    display_prompt(prompt,text);
+}
+fun normal() { global.prompt_sprite.SetOpacity(0); }
+Plymouth.SetDisplayPasswordFunction(password);
+Plymouth.SetDisplayQuestionFunction(display_prompt);
+Plymouth.SetDisplayNormalFunction(normal);

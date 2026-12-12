@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+<radialGradient id="h"><stop stop-color="#563452"/><stop offset="1" stop-color="#1b172d"/></radialGradient>
+<linearGradient id="c" x2="0.8" y2="1"><stop stop-color="#ffc7d4"/><stop offset="1" stop-color="#eb7fac"/></linearGradient>
+</defs>
+<rect width="1920" height="1080" fill="url(#h)"/>
+<g fill="none" stroke="#e0a1be" opacity=".48">
+<circle cx="960" cy="442" r="141" stroke-dasharray="2 12"/>
+<circle cx="960" cy="442" r="127"/>
+<path d="M520 442H806M1114 442H1400" opacity=".42"/>
+</g>
+<g fill="url(#c)"><path d="M960 277Q960 301 980 301Q960 301 960 325Q960 301 940 301Q960 301 960 277M810 433L819 442L810 451L801 442ZM1110 433L1119 442L1110 451L1101 442Z"/>
+<circle cx="510" cy="442" r="3"/><circle cx="1410" cy="442" r="3"/>
+<path d="M72 1050Q240 878 333 971T678 1080H0V906Z" opacity=".05"/>
+</g>
+<g font-family="DejaVu Sans" text-anchor="middle" fill="#ffebf2">
+<text x="960" y="669" font-size="54" letter-spacing="3">Natsuki<tspan font-weight="bold" fill="#ff9ec1">Arch</tspan></text>
+<text x="960" y="718" font-size="16" letter-spacing="7" fill="#e1afc8">AFTERGLOW</text>
+</g>
+</svg>

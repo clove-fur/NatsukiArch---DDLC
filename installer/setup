@@ -6,7 +6,11 @@ flock -n 9 || exit 1
 export QT_QPA_PLATFORM=xcb
 export HOME=/root LC_ALL=C.UTF-8 XDG_CONFIG_HOME=/root/.config
 unset WAYLAND_DISPLAY XDG_RUNTIME_DIR
-if [[ ! -s /run/archiso/bootmnt/natsuki/root.sfs ]]; then echo "Missing offline image at /run/archiso/bootmnt/natsuki/root.sfs. Check the live USB."; exit 66; fi
+echo 'Checking the embedded offline image before opening Calamares...'
+if ! (cd /opt/natsuki-image && sha256sum --check SHA256SUMS && unsquashfs -s root.sfs >/dev/null); then
+    echo "Offline image verification failed. Check the ISO against SHA256SUMS and rewrite the USB."
+    exit 65
+fi
 keep=" ${2//$'\n'/ } "
 remove=()
 for pkg in firefox kate ark gwenview okular; do

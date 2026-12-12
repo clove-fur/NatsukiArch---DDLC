@@ -3,7 +3,7 @@ set -euo pipefail
 tmp=${1:?}
 live=$tmp/profile/airootfs
 target=$tmp/target
-test -s "$tmp/work/iso/natsuki/root.sfs"
+test -s "$live/opt/natsuki-image/root.sfs"
 test -s "$target/etc/pacman.conf"
 test -e "$target/boot/vmlinuz-linux"
 test -e "$target/usr/share/wayland-sessions/plasma.desktop"
@@ -38,3 +38,11 @@ assert isinstance(conf['slideshow'],list) and conf['slideshow']
 for name in list(conf['images'].values())+conf['slideshow']:
     assert (base/name).stat().st_size>0, name
 PY
+(cd "$live/opt/natsuki-image" && sha256sum --check SHA256SUMS)
+grep -q /opt/natsuki-image/root.sfs "$live/etc/calamares/modules/unpackfs.conf"
+grep -q plymouth "$live/etc/mkinitcpio.conf.d/archiso.conf"
+grep -q plymouth "$target/etc/mkinitcpio.conf"
+for root in "$live" "$target"; do
+  test -s "$root/usr/share/wallpapers/Afterglow.png"
+  test -s "$root/usr/share/plymouth/themes/natsuki/night.png"
+done

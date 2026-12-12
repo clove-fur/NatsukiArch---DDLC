@@ -2,12 +2,12 @@
 set -eu
 state="${XDG_STATE_HOME:-$HOME/.local/state}/natsuki"
 mkdir -p "$state"
-[[ ! -e "$state/petal-v1" ]] || exit 0
+[[ ! -e "$state/afterglow-v2" ]] || exit 0
 for attempt in {1..35}; do
   if qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat /opt/natsuki/layout.js)" 2>>"$state/layout.log" | grep -q PETAL_OK; then
-    touch "$state/petal-v1"
+    touch "$state/afterglow-v2"
     exit 0
   fi
   sleep 2
 done
-plasma-apply-wallpaperimage /usr/share/wallpapers/PetalHour.png
+plasma-apply-wallpaperimage /usr/share/wallpapers/Afterglow.png

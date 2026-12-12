@@ -15,13 +15,17 @@ for i in {1..250}; do
     fi
     sleep 2
 done
-for i in {1..55}; do
+for i in {1..120}; do
     if pgrep -x calamares >/dev/null; then
         if runuser -u live -- python /opt/natsuki/desktop/windowcheck.py; then
             sleep 15
             if runuser -u live -- python /opt/natsuki/desktop/windowcheck.py; then
                 report
                 echo NATSUKI_INSTALLER_VISIBLE
+                tail -n 0 -F /home/live/.local/state/natsuki/installer.log &
+                logger_pid=$!
+                while pgrep -x calamares >/dev/null; do sleep 3; done
+                kill "$logger_pid" || true
                 exit 0
             fi
         fi

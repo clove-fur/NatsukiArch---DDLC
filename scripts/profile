@@ -13,7 +13,7 @@ sed -i 's/^iso_name=.*/iso_name="natsukiarch"/;s/^iso_publisher=.*/iso_publisher
 sed -i 's/Arch Linux install medium/NatsukiArch - Ready to read?/g' "$p"/efiboot/loader/entries/*.conf
 sed -i 's/Arch Linux install medium/NatsukiArch Live/g' "$p"/syslinux/*.cfg
 mapfile -t pkgs < packages
-mkdir -p "$t" "$tmp/work/iso/natsuki"
+mkdir -p "$t" "$l/opt/natsuki-image"
 mkdir -p "$t/etc/mkinitcpio.conf.d"
 echo 'HOOKS=(base systemd microcode modconf block filesystems keyboard)' > "$t/etc/mkinitcpio.conf.d/99-image-build.conf"
 pacstrap -C "$p/pacman.conf" -c -G -M "$t" "${pkgs[@]}"
@@ -50,6 +50,13 @@ cp "$t/usr/share/applications/natsuki-welcome.desktop" "$t/etc/xdg/autostart/"
 sed -i "s/app.py welcome/app.py firstboot/" "$t/etc/xdg/autostart/natsuki-welcome.desktop"
 sed -i -E "/^HOOKS=/s/(udev|systemd) /\1 plymouth /" "$t/etc/mkinitcpio.conf"
 sed -i "s/GRUB_CMDLINE_LINUX_DEFAULT=\"/GRUB_CMDLINE_LINUX_DEFAULT=\"splash /" "$t/etc/default/grub"
+cat >> "$t/etc/default/grub" <<'BOOT'
+GRUB_THEME="/usr/share/grub/themes/afterglow/theme.txt"
+GRUB_DISTRIBUTOR="NatsukiArch"
+GRUB_TIMEOUT=4
+GRUB_GFXMODE=auto
+GRUB_GFXPAYLOAD_LINUX=keep
+BOOT
 echo natsukiarch > "$t/etc/hostname"
 install -d "$t/etc/sudoers.d"
 echo '%wheel ALL=(ALL:ALL) ALL' > "$t/etc/sudoers.d/10-wheel"
@@ -59,7 +66,13 @@ arch-chroot "$t" locale-gen
 echo LANG=en_US.UTF-8 > "$t/etc/locale.conf"
 : > "$t/etc/machine-id"
 chroot "$t" /usr/bin/pacman -Q > /out/installed-packages.txt
-mksquashfs "$t" "$tmp/work/iso/natsuki/root.sfs" -noappend -comp zstd -b 1M -Xcompression-level 8
+mksquashfs "$t" "$l/opt/natsuki-image/root.sfs" -noappend -comp xz -b 1M -no-progress
+(cd "$l/opt/natsuki-image" && sha256sum root.sfs > SHA256SUMS)
+sed -i 's/base udev /base udev plymouth /' "$l/etc/mkinitcpio.conf.d/archiso.conf"
+sed -i '/^options .*archisobasedir=/s/$/ quiet splash loglevel=3/' "$p"/efiboot/loader/entries/*.conf
+sed -i -E '/^[[:space:]]*APPEND .*archisobasedir=/s/$/ quiet splash loglevel=3/' "$p"/syslinux/*.cfg
+sed -i -E 's/^timeout .*/timeout 4/' "$p/efiboot/loader/loader.conf"
+sed -i "s/^beep on/beep off/" "$p/efiboot/loader/loader.conf"
 install -Dm644 "$p/pacman.conf" "$l/etc/pacman.conf"
 cp -a installer/etc/. "$l/etc/"
 install -Dm755 installer/live "$l/usr/local/bin/natsuki-live"

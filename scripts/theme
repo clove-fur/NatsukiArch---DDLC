@@ -34,14 +34,22 @@ with open(sys.argv[2],'w') as f:c.write(f,space_around_delimiters=False)
 PY
 printf '[Mouse]\ncursorTheme=breeze_cursors\ncursorSize=26\n' >"$cfg/kcminputrc"
 printf '[Plugins]\nblurEnabled=true\ntranslucencyEnabled=true\n[org.kde.kdecoration2]\nBorderSize=None\nBorderSizeAuto=false\n' > "$cfg/kwinrc"
-printf '[Greeter][Wallpaper][org.kde.image][General]\nImage=file:///usr/share/wallpapers/PetalHour.png\n' > "$cfg/kscreenlockerrc"
+printf '[Greeter][Wallpaper][org.kde.image][General]\nImage=file:///usr/share/wallpapers/Afterglow.png\n' > "$cfg/kscreenlockerrc"
 mkdir -p "$root/etc/sddm.conf.d" "$root/usr/share/sddm/themes/breeze"
 printf '[Theme]\nCurrent=breeze\nCursorTheme=breeze_cursors\n' >"$root/etc/sddm.conf.d/20-petal.conf"
 cat > "$root/usr/share/sddm/themes/breeze/theme.conf.user" <<'LOGIN'
 [General]
 showlogo=shown
 logo=/usr/share/icons/hicolor/512x512/apps/natsuki.png
-background=/usr/share/wallpapers/PetalHour.png
+background=/usr/share/wallpapers/Afterglow.png
 showClock=true
 fontSize=11
 LOGIN
+install -Dm644 /tmp/natsuki-afterglow.png "$root/usr/share/wallpapers/Afterglow.png"
+for item in night dot; do
+  install -Dm644 "/tmp/natsuki-$item.png" "$root/usr/share/plymouth/themes/natsuki/$item.png"
+done
+install -Dm644 theme/grub.txt "$root/usr/share/grub/themes/afterglow/theme.txt"
+install -Dm644 /tmp/natsuki-grub.png "$root/usr/share/grub/themes/afterglow/afterglow.png"
+printf '[Theme]\nname=breeze-dark\n' > "$cfg/plasmarc"
+printf '[General]\nShowFullPath=false\nShowZoomSlider=false\n[IconsMode]\nIconSize=64\nPreviewSize=80\n' > "$cfg/dolphinrc"

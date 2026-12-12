@@ -23,10 +23,10 @@ jobs:
           path: out/
           compression-level: 0
           if-no-files-found: error
-      - name: UEFI smoke test without a target disk
+      - name: Install on isolated VM disk and boot without ISO
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ovmf qemu-system-x86
+          sudo apt-get install -y --no-install-recommends ovmf qemu-system-x86 qemu-utils tesseract-ocr python3-pil
           if test -c /dev/kvm; then sudo setfacl -m "u:$USER:rw" /dev/kvm || true; fi
           bash tests/boot out/*.iso
       - uses: actions/upload-artifact@v6
@@ -35,5 +35,5 @@ jobs:
           name: boot-log
           path: |
             serial.log
-            live.ppm
-            desktop.ppm
+            captures/
+            installed.log

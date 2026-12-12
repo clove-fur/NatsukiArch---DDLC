@@ -90,7 +90,7 @@ class Installer(QWidget):
             self.fail(str(err))
             return
         self.start.setEnabled(False)
-        self.hint.setText('Starting Calamares. The installer will open in a separate window.')
+        self.hint.setText('Verifying the offline system image. This can take a few minutes on USB. Calamares opens when the check passes.')
         mode = self.profile.currentIndex()
         choices = [name for name,check in self.apps.items() if mode==0 or (mode==2 and check.isChecked())]
         self.proc.start('/usr/bin/sudo',['-n','/usr/local/bin/natsuki-setup',self.pack.currentText().lower(),' '.join(choices)])

@@ -1,22 +1,41 @@
 #!/usr/bin/env bash
+# Run only in a clean hosted runner. Never expose a host disk.
 set -euo pipefail
-test -f "$1"
+[[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]
+[[ -f $1 && ! -L $1 && ! -e test.qcow2 && ! -e vars.fd && ! -e monitor.sock ]]
 cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
+qemu-img create -f qcow2 test.qcow2 48G
 cpu=max
 accel=tcg
 if [[ -r /dev/kvm && -w /dev/kvm ]]; then accel=kvm; cpu=host; fi
-qemu-system-x86_64 -smbios type=1,product=NatsukiSmoke -machine q35,accel="$accel" -cpu "$cpu" -smp 2 -m 5120 -vga std -display none -qmp unix:monitor.sock,server=on,wait=off -nic none -serial file:serial.log -no-reboot \
- -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
- -drive if=pflash,format=raw,file=vars.fd -cdrom "$1" &
-vm=$!
-cleanup() { python3 tests/screen.py || true; kill "$vm" 2>/dev/null || true; }
+mkdir -p captures
+launch() {
+  qemu-system-x86_64 -machine q35,accel="$accel" -cpu "$cpu" -smp 2 -m 5120 -vga std -display none -qmp unix:monitor.sock,server=on,wait=off -nic none -no-reboot \
+    -device qemu-xhci -device usb-tablet \
+    -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+    -drive if=pflash,format=raw,file=vars.fd \
+    -drive if=virtio,format=qcow2,file=test.qcow2,serial=PetalVM "$@" &
+  vm=$!
+}
+cleanup() {
+  if [[ -n ${vm:-} ]]; then
+    kill "$vm" 2>/dev/null || true
+    wait "$vm" || true
+    vm=
+  fi
+}
 trap cleanup EXIT
+launch -smbios type=1,product=NatsukiSmoke -serial file:serial.log -boot order=d -cdrom "$1"
 for i in {1..180}; do
-  if grep -q NATSUKI_PLASMA_READY serial.log && [[ ! -e desktop.ppm ]] && (( i % 8 == 0 )); then python3 tests/screen.py && mv live.ppm desktop.ppm || true; fi
-  if grep -q NATSUKI_INSTALLER_FAILED serial.log; then sleep 3; tail -n 200 serial.log; exit 1; fi
-  if grep -q NATSUKI_PLASMA_READY serial.log && grep -q NATSUKI_INSTALLER_VISIBLE serial.log; then tail -n 65 serial.log; exit 0; fi
+  if grep -q NATSUKI_INSTALLER_FAILED serial.log; then tail -n 100 serial.log; exit 1; fi
+  if grep -q NATSUKI_INSTALLER_VISIBLE serial.log; then break; fi
   kill -0 "$vm"
-  sleep 5
+  sleep 4
 done
-tail -n 200 serial.log
-exit 1
+grep -q NATSUKI_INSTALLER_VISIBLE serial.log
+/usr/bin/python3 tests/vm.py install
+sleep 8
+cleanup
+rm -f monitor.sock
+launch -boot order=c -serial file:installed.log
+/usr/bin/python3 tests/vm.py reboot

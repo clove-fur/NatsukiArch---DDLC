@@ -3,5 +3,5 @@ After=display-manager.service
 ConditionPathExists=/dev/ttyS0
 [Service]
 Type=oneshot
-TimeoutStartSec=700
+TimeoutStartSec=1800
 ExecStart=/bin/bash /opt/natsuki/check

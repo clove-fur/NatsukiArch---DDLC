@@ -5,9 +5,9 @@ import shutil
 import json
 import random
 from pathlib import Path
-from PySide6.QtCore import Qt, QTimer, QSettings, QLockFile, QProcess
+from PySide6.QtCore import Qt, QSize, QTimer, QSettings, QLockFile, QProcess
 from PySide6.QtGui import QPixmap, QIcon, QAction
-from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QVBoxLayout,
+from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QGridLayout, QPushButton, QVBoxLayout,
     QHBoxLayout, QComboBox, QCheckBox, QSlider, QListWidget, QLineEdit, QMenu,
     QMessageBox, QFileDialog, QInputDialog, QPlainTextEdit, QSystemTrayIcon, QTabWidget)
 from engine import Journal, LEVELS, FACES
@@ -106,7 +106,7 @@ class Companion(QLabel):
         prefs.sync()
         mode = get('pack','casual')
         mood = journal.state()[1]
-        size = get('size',320)
+        size = get('size',265)
         face = get('face','') or FACES[mode][mood]
         top = get('top',True)
         installing = (DATA/'installer.lock').exists()
@@ -183,7 +183,14 @@ class Window(QWidget):
         self.setWindowTitle('Natsuki ' + mode.title())
         self.resize(820,610)
         self.setStyleSheet("""
-        QWidget {background:#fff6fa;color:#482437;font: 14px "Inter"}
+        QWidget {background:#fffbfc;color:#38283e;font: 14px "Inter"}
+        QLabel {background:transparent}
+        QPushButton[card="true"] {text-align:left;padding:14px;border:1px solid #ecdae3;border-radius:14px;font-weight:600;background:white}
+        QPushButton[card="true"]:hover {color:#852751;background:#ffe5ef}
+        QPushButton[primary="true"] {background:#9e295f;color:white;font-weight:600;border-radius:12px;padding:12px}
+        QPushButton[primary="true"]:hover {background:#79234f}
+        QTabBar::tab:!selected {background:#fbf0f5;border:0;color:#74536a}
+        QTabWidget::tab-bar {left:8px}
         QTabWidget::pane {border:1px solid #edcfda;border-radius:12px;padding:10px}
         QTabBar::tab {margin-right:3px}
         QSlider::groove:horizontal {background:#efd1dd;height:6px;border-radius:3px}
@@ -196,13 +203,16 @@ class Window(QWidget):
         QListWidget,QPlainTextEdit {background:white;border:1px solid #eac5d6}
         """)
         self.main = QVBoxLayout(self)
+        self.main.setContentsMargins(22,16,22,22)
+        self.main.setSpacing(14)
         header = QHBoxLayout()
         self.main.addLayout(header)
         icon = QLabel()
         icon.setPixmap(QPixmap(logo).scaledToHeight(54,Qt.SmoothTransformation))
         header.addWidget(icon)
         display = {'ai':'AI Chat','control':'Control Center'}.get(mode,mode.title())
-        header.addWidget(QLabel('<h2>NatsukiArch / '+display+'</h2>'),1)
+        header.addWidget(QLabel('<span style="font-size:11px;color:#a52c64;letter-spacing:2px">NATSUKIARCH</span><br><span style="font-size:22px;font-weight:700">'+display+'</span>'),1)
+        header.addWidget(QLabel('<span style="color:#955476">Afterglow</span>'))
         self.tabs = QTabWidget()
         self.main.addWidget(self.tabs)
         getattr(self,mode)()
@@ -247,7 +257,15 @@ class Window(QWidget):
         fill()
         button(layout,'Apply character',apply)
         appearance = self.page('Appearance')
-        for title,key,low,high,default in [('Height','size',160,600,320),('Opacity','opacity',30,100,100),('Minutes between comments','minutes',1,60,12)]:
+        wallpapers = QHBoxLayout()
+        appearance.addLayout(wallpapers)
+        for key,title in [('Afterglow','Afterglow  /  Evening'),('PetalHour','Petal Hour  /  Day')]:
+            path = '/usr/share/wallpapers/'+key+'.png'
+            choose = button(wallpapers,title,lambda p=path:QProcess.startDetached('plasma-apply-wallpaperimage',[p]))
+            choose.setIcon(QIcon(path))
+            choose.setIconSize(QSize(96,54))
+            choose.setEnabled(Path(path).exists())
+        for title,key,low,high,default in [('Height','size',160,600,265),('Opacity','opacity',30,100,100),('Minutes between comments','minutes',1,60,12)]:
             label = QLabel(title+'  '+str(get(key,default)))
             appearance.addWidget(label)
             slider = QSlider(Qt.Horizontal)
@@ -309,11 +327,32 @@ class Window(QWidget):
 
     def control(self):
         page = self.page('Home')
+        page.setSpacing(12)
+        banner = QLabel()
+        banner.setFixedHeight(132)
+        banner.setStyleSheet("background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #281f44,stop:0.62 #6c3e6e,stop:1 #cd6695);border-radius:16px;")
+        title = QLabel('<span style="font-size:11px;color:#ffd2df">LITERATURE CLUB</span><br><span style="font-weight:700;font-size:26px;color:white">Make it yours.</span><br><span style="color:#ffe7f3">Your desktop, character and system tools.</span>',banner)
+        title.setGeometry(24,16,450,100)
+        title.setStyleSheet('background:transparent')
+        portrait = QLabel(banner)
+        portrait.setStyleSheet('background:transparent')
+        portrait.setPixmap(sprite('school','Schoolt',274))
+        portrait.setGeometry(0,-29,274,274)
+        banner.resizeEvent=lambda event:portrait.move(event.size().width()-270,-29)
+        page.addWidget(banner)
         if Path('/usr/local/bin/natsuki-install').exists():
-            button(page,'Install NatsukiArch',lambda:QProcess.startDetached('/usr/local/bin/natsuki-install',[]))
-        for title,mode in [('Natsuki AI Chat','ai'),('Natsuki Settings and character packs','settings'),('Store and updates','store'),('Diagnostics','diagnostics'),('Marketplace','marketplace')]:
-            button(page,title,lambda m=mode:launch(m))
-        button(page,'KDE System Settings',lambda:QProcess.startDetached('systemsettings',[]))
+            button(page,'Install NatsukiArch',lambda:QProcess.startDetached('/usr/local/bin/natsuki-install',[])).setProperty('primary',True)
+        grid=QGridLayout()
+        grid.setSpacing(10)
+        page.addLayout(grid)
+        for index,(title,mode) in enumerate([('AI Chat','ai'),('Character and appearance','settings'),('Store and updates','store'),('Diagnostics','diagnostics'),('Character packs','marketplace'),('KDE System Settings','systemsettings')]):
+            card=QPushButton('  '+title)
+            card.setProperty('card',True)
+            card.setIcon(QIcon.fromTheme('natsuki-'+mode if mode!='systemsettings' else mode,QIcon(logo)))
+            card.setIconSize(QSize(36,36))
+            card.clicked.connect(lambda checked=False,m=mode:launch(m) if m!='systemsettings' else QProcess.startDetached(m,[]))
+            grid.addWidget(card,index//2,index%2)
+        page.addStretch()
         info = self.page('System')
         for title,value in [('Kernel',os.uname().release),('CPU threads',os.cpu_count()),('RAM',f'{psutil.virtual_memory().total/2**30:.1f} GiB'),('Disk free',f'{psutil.disk_usage("/").free/2**30:.1f} GiB')]:
             info.addWidget(QLabel(f'{title}   {value}'))

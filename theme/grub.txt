@@ -1,0 +1,30 @@
+desktop-image: "afterglow.png"
+desktop-color: "#211a32"
+title-text: ""
+terminal-font: "Unifont Regular 16"
++ label {
+  top = 14%
+  width = 100%
+  align = "center"
+  text = "N A T S U K I A R C H     /     A F T E R G L O W"
+  color = "#ffe6f1"
+}
++ boot_menu {
+  left = 20%
+  top = 31%
+  width = 60%
+  height = 50%
+  item_color = "#edcfdd"
+  selected_item_color = "#ff94ba"
+  item_height = 36
+  item_spacing = 9
+  item_padding = 6
+}
++ label {
+  id = "__timeout__"
+  left = 20%
+  top = 85%
+  width = 60%
+  text = "Starting in %d seconds"
+  color = "#ecc1d9"
+}

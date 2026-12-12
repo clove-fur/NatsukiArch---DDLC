@@ -3,3 +3,9 @@ out/
 *.iso
 *.fd
 serial.log
+captures/
+test.qcow2
+vm-pass
+installed.log
+monitor.sock
+frame.ppm
