@@ -12,6 +12,6 @@ cmake -G Ninja -B build -S calamares-3.4.2 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CX
 cmake --build build --parallel 3
 DESTDIR="$1/stage" cmake --install build
 test -x stage/usr/bin/calamares
-for mod in unpackfs bootloader; do
+for mod in unpackfsc bootloader; do
   test -f "stage/usr/lib/calamares/modules/$mod/module.desc"
 done

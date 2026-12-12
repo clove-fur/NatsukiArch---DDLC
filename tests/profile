@@ -19,7 +19,7 @@ for root in "$live" "$target"; do
 done
 test -x "$live/usr/local/bin/natsuki-setup"
 test -x "$live/usr/bin/calamares"
-for module in welcome locale keyboard partition users summary mount unpackfs machineid fstab localecfg shellprocess initcpio grubcfg bootloader umount finished; do
+for module in welcome locale keyboard partition users summary mount unpackfsc machineid fstab localecfg shellprocess initcpio grubcfg bootloader umount finished; do
   test -f "$live/usr/lib/calamares/modules/$module/module.desc" || { echo "Missing module $module"; exit 1; }
 done
 for root in "$live" "$target"; do
@@ -39,7 +39,7 @@ for name in list(conf['images'].values())+conf['slideshow']:
     assert (base/name).stat().st_size>0, name
 PY
 (cd "$live/opt/natsuki-image" && sha256sum --check SHA256SUMS)
-grep -q /opt/natsuki-image/root.sfs "$live/etc/calamares/modules/unpackfs.conf"
+grep -q /opt/natsuki-image/root.sfs "$live/etc/calamares/modules/unpackfsc.conf"
 grep -q plymouth "$live/etc/mkinitcpio.conf.d/archiso.conf"
 grep -q plymouth "$target/etc/mkinitcpio.conf"
 for root in "$live" "$target"; do

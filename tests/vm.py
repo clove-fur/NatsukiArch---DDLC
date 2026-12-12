@@ -84,8 +84,9 @@ def install():
             capture('11-complete')
             Path('vm-pass').write_text(pwd)
             return
-        if any(t in page for t in ('installation failed','installation error','failed to','installation has failed')):
+        if any(t in page for t in ('installation failed','installation error','failed to','installation has failed','bad main script','raised an exception','error    ','installation cannot continue')):
             raise RuntimeError(page)
+        key('shift',.1)
         time.sleep(7)
     raise RuntimeError('No finish screen')
 def reboot():
