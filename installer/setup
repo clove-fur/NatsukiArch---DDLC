@@ -19,7 +19,7 @@ done
 conf=/etc/calamares/modules/shellprocess.conf
 {
   cat /usr/local/share/natsuki-shellprocess.conf
-  printf '  - "echo %s > /etc/natsuki-outfit"\n' "$1"
+  printf '  - "echo %s > /etc/natsuki-outfit && chmod 0644 /etc/natsuki-outfit"\n' "$1"
   if (( ${#remove[@]} )); then
     printf '  - "pacman -R --noconfirm -- %s"\n' "${remove[*]}"
   fi

@@ -2,7 +2,7 @@
 
 >_&lt;
 
-Development build for x86_64. This branch is experimental. Use a disposable VM with a blank virtual disk only. No release has passed installation and reboot testing.
+Development build for x86_64. This branch is experimental. Use a disposable VM with a blank virtual disk only. See the UEFI test results for each build. Real hardware remains unverified.
 
 [ISO workflow and logs](https://github.com/clove-fur/NatsukiArch---DDLC/actions/workflows/iso.yml)
 

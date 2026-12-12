@@ -103,7 +103,14 @@ def reboot():
             key('ret',20)
             t=words(ocr(capture('14-desktop')))
             print('Desktop',t,flush=True)
-            assert 'welcome' in t or 'outfit' in t or 'control center' in t
+            if not any(k in t for k in ('welcome','outfit','control center')):
+                # Inspect app startup failures only in this throwaway VM.
+                key('ctrl-alt-t',4)
+                for c in 'python /opt/natsuki/desktop/app.py welcome':
+                    key({' ':'spc','/':'slash','.':'dot'}.get(c,c),.14)
+                key('ret',5)
+                capture('15-manual')
+                raise RuntimeError('Missing first-login welcome')
             return
     raise RuntimeError('Login screen not detected')
 if sys.argv[1]=='install': install()

@@ -4,7 +4,7 @@ trap 'echo "Build failed on line $LINENO" >&2' ERR
 [[ $(id -u) == 0 && -f /.dockerenv && $PWD == /src && -d /out ]]
 [[ -z $(ls -A /out) ]]
 pacman -Syu --noconfirm --needed archlinux-keyring
-pacman -S --needed --noconfirm archiso librsvg arch-install-scripts base-devel cmake ninja extra-cmake-modules qt6-tools qt6-translations libglvnd python python-jsonschema python-yaml kcoreaddons kpmcore libpwquality qt6-declarative qt6-svg yaml-cpp pyside6 qt6-imageformats qt6-wayland python-psutil squashfs-tools
+pacman -S --needed --noconfirm archiso ttf-dejavu librsvg arch-install-scripts base-devel cmake ninja extra-cmake-modules qt6-tools qt6-translations libglvnd python python-jsonschema python-yaml kcoreaddons kpmcore libpwquality qt6-declarative qt6-svg yaml-cpp pyside6 qt6-imageformats qt6-wayland python-psutil squashfs-tools
 tmp=$(mktemp -d /var/tmp/natsuki.XXXXXXXX)
 export PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen
 bash tests/config
@@ -14,6 +14,7 @@ python theme/scene.py > "$tmp/petal.svg"
 rsvg-convert "$tmp/petal.svg" -o /tmp/natsuki-petal.png
 python theme/afterglow.py > "$tmp/afterglow.svg"
 rsvg-convert "$tmp/afterglow.svg" -o /tmp/natsuki-afterglow.png
+test -s /usr/share/fonts/TTF/DejaVuSans.ttf || fc-match "DejaVu Sans" | grep -q DejaVuSans
 rsvg-convert theme/boot.svg -o /tmp/natsuki-night.png
 rsvg-convert theme/dot.svg -o /tmp/natsuki-dot.png
 rsvg-convert theme/grub.svg -o /tmp/natsuki-grub.png

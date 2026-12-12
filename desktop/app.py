@@ -21,8 +21,13 @@ DATA = Path(os.environ.get('XDG_DATA_HOME', Path.home()/'.local/share')) / 'nats
 DATA.mkdir(parents=True, exist_ok=True, mode=0o700)
 prefs = QSettings(str(DATA/'settings.ini'), QSettings.IniFormat)
 default_pack = Path("/etc/natsuki-outfit")
-if not prefs.contains("pack") and default_pack.is_file() and default_pack.read_text().strip() in FACES:
-    prefs.setValue("pack", default_pack.read_text().strip())
+if not prefs.contains("pack"):
+    try:
+        outfit = default_pack.read_text().strip()
+    except OSError:
+        outfit = 'casual'
+    if outfit in FACES:
+        prefs.setValue("pack", outfit)
 journal = Journal(DATA/'journal.db')
 logo = str(ASSETS/'image(6).png')
 

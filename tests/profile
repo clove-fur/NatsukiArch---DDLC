@@ -46,3 +46,20 @@ for root in "$live" "$target"; do
   test -s "$root/usr/share/wallpapers/Afterglow.png"
   test -s "$root/usr/share/plymouth/themes/natsuki/night.png"
 done
+# Exercise the packaged applications with an ordinary UID and a fresh home.
+arch-chroot "$target" /bin/bash -eu -c '
+home=$(mktemp -d)
+trap "rm -rf -- $home" EXIT
+chown 1000:1000 "$home"
+cd /opt/natsuki/desktop
+setpriv --reuid=1000 --regid=1000 --clear-groups env HOME="$home" QT_QPA_PLATFORM=offscreen python -c "
+from PySide6.QtWidgets import QApplication
+q = QApplication([])
+import app
+for mode in [\"welcome\", \"ai\", \"control\"]:
+    w = app.Window(mode)
+    w.show()
+    q.processEvents()
+    w.close()
+"
+'
